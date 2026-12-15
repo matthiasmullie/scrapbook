@@ -76,26 +76,21 @@ Please include tests for every change or addition to the code.
 
 #### New adapter
 
-To add a new adapter, just add a new *AdapterName*Provider.php file in the
-[tests/Providers](tests/Providers) directory, similar to the existing adapters.
-That file should extend from AdapterProvider, `::getAdapter` should return that
-adapter's KeyValueStore implementation & `__construct` should throw a
-`MatthiasMullie\Scrapbook\Exception\Exception` in case it fails to initialize.
+To add a new adapter, just add a new *AdapterName* directory in the
+[tests/Adapters](tests/Adapters)
+directory with the relevant test files, similar to the existing adapters.
 
-There are also adapter-specific tests. Just look at
-[MemoryStoreTest.php](tests/Adapters/MemoryStoreTest.php), for example.
+These adapter tests can also include adapter-specific tests. Just look at
+[MemoryStoreTest.php](tests/Adapters/MemoryStore/MemoryStoreTest.php), for example.
 
-Make sure to remember to also include the adapter in [test.yml](.github/workflows/test.yml).
-
+Make sure to also include the adapter in the
+[makefile](makefile#L4) and [phpunit.xml](hphpunit.xml#L17).
 
 #### Other new class
 
 To create a new test that can be run for all adapters, make sure it extends from
-[AdapterProviderTestInterface](tests/AdapterProviderTestInterface.php) and has a
-static function `::suite` that calls
-[AdapterProvider](tests/AdapterTestProvider.php). Or just extend
-[AdapterTestCase](tests/AdapterTestCase.php) directly, which has that already
-wired up.
+[AbstractAdapterTestCase](tests/AbstractAdapterTestCase.php)
+and each adapter gets their test file that extends from this new base test.
 
 
 ## Coding standards
