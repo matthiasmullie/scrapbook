@@ -396,7 +396,7 @@ $cache1 = new \MatthiasMullie\Scrapbook\Adapters\Redis($client);
 // a second Redis server...
 $client2 = new \Redis();
 $client2->connect('192.168.1.101');
-$cache2 = new \MatthiasMullie\Scrapbook\Adapters\Redis($client);
+$cache2 = new \MatthiasMullie\Scrapbook\Adapters\Redis($client2);
 
 // create shard layer over our real caches
 // now $cache will automatically distribute the data across both servers
