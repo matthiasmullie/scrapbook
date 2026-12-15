@@ -2,8 +2,9 @@
 layout: extra
 title: Transactions
 description: TransactionalStore makes it possible to defer writes to a later point in time. Similar to transactions in databases, all deferred writes can be rolled back or committed all at once to ensure the data that is stored is reliable and complete. All of it will be stored, or nothing at all.
+summary: "Defer writes, then commit or roll them back all at once, just like database transactions."
 weight: 1
-icon: ss-index
+icon: undo
 class: MatthiasMullie\Scrapbook\Buffered\TransactionalStore
 ---
 
@@ -37,11 +38,6 @@ $cache->commit();
 $cache->rollback();
 ```
 
-TransactionalStore makes it possible to defer writes to a later point in time.
-Similar to transactions in databases, all deferred writes can be rolled back or
-committed all at once to ensure the data that is stored is reliable and
-complete. All of it will be stored, or nothing at all.
-
 You may want to process code throughout your codebase, but not commit any
 changes until everything has successfully been validated & written to permanent
 storage.
@@ -52,34 +48,30 @@ served the value you intend to store. In other words, when you write a new value
 to cache but have not yet committed it, you'll still get that value when you
 query for it. Should you rollback, or fail to commit (because data stored by
 another process caused your commit to fail), then you'll get the original value
-from cache instead of the one your intended to commit.
+from cache instead of the one you intended to commit.
 
-It too is a KeyValueStore, but adds 3 methods:
+It too is a KeyValueStore, but adds three methods:
 
-<h3 class="headline headline-php-method">begin()</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+## Methods
 
-Initiate a transaction: this will defer all writes to real cache until
-commit() is called.
+<h3 class="method-name" id="begin"><code><span class="signature-name">begin</span><span class="signature-params">()</span><span class="signature-return">: void</span></code></h3>
 
-Transactions can be nested. A new transaction can be begin while another is
+Initiates a transaction: this will defer all writes to real cache until
+`commit()` is called.
+
+Transactions can be nested. A new transaction can begin while another is
 already in progress. Committing the nested transaction will apply the changes
 to the one that was already in progress. Changes will only be committed to
 cache once the original transaction is committed.
 Rolling back a nested transaction will only roll back those changes and leave
 changes in the parent transaction alone.
 
-<h3 class="headline headline-php-method">commit(): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="commit"><code><span class="signature-name">commit</span><span class="signature-params">()</span><span class="signature-return">: bool</span></code></h3>
 
 Commits the deferred updates to real cache.
-If the any write fails, all subsequent writes will be aborted & all keys
+If any write fails, all subsequent writes will be aborted & all keys
 that had already been written to will be restored to their original value.
 
-<h3 class="headline headline-php-method">rollback()</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="rollback"><code><span class="signature-name">rollback</span><span class="signature-params">()</span><span class="signature-return">: bool</span></code></h3>
 
-Roll back all scheduled changes.
+Rolls back all scheduled changes.

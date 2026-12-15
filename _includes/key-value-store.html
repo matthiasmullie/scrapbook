@@ -1,153 +1,122 @@
-<h3 class="headline headline-php-method">get($key, &$token = null): mixed|bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="get"><code><span class="signature-name">get</span><span class="signature-params">(string $key, mixed &amp;$token = null)</span><span class="signature-return">: mixed</span></code></h3>
 
-<p>Retrieves an item from the cache.</p>
+<p>Retrieves an item from the cache. Returns the value, or <code>false</code> on failure (e.g. when the key does not exist).</p>
 
-<p>Optionally, an 2nd variable can be passed to this function. It will be
-filled with a value that can be used for cas()</p>
+<p>Optionally, a second variable can be passed to this function. It will be
+filled with a value that can be used for <a href="#cas"><code>cas()</code></a>.</p>
 
-<h3 class="headline headline-php-method">getMulti(array $keys, array &$tokens = null): mixed[]</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="getmulti"><code><span class="signature-name">getMulti</span><span class="signature-params">(array $keys, ?array &amp;$tokens = null)</span><span class="signature-return">: array</span></code></h3>
 
 <p>Retrieves multiple items at once.</p>
 
-<p>Return value will be an associative array in [key => value] format. Keys
+<p>Return value will be an associative array in <code>[key =&gt; value]</code> format. Keys
 missing in cache will be omitted from the array.</p>
 
-<p>Optionally, an 2nd variable can be passed to this function. It will be
-filled with values that can be used for cas(), in an associative array in
-[key => token] format. Keys missing in cache will be omitted from the
+<p>Optionally, a second variable can be passed to this function. It will be
+filled with values that can be used for <a href="#cas"><code>cas()</code></a>, in an associative array in
+<code>[key =&gt; token]</code> format. Keys missing in cache will be omitted from the
 array.</p>
 
-<p>getMulti is preferred over multiple individual get operations as you'll
-get them all in 1 request.</p>
+<p><code>getMulti</code> is preferred over multiple individual <code>get</code> operations, as you'll
+get them all in one request.</p>
 
-<h3 class="headline headline-php-method">set($key, $value, $expire = 0): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="set"><code><span class="signature-name">set</span><span class="signature-params">(string $key, mixed $value, int $expire = 0)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Stores a value, regardless of whether or not the key already exists (in
-which case it will overwrite the existing value for that key)</p>
+which case it will overwrite the existing value for that key).</p>
 
-<p>Return value is a boolean true when the operation succeeds, or false on
+<p>Return value is <code>true</code> when the operation succeeds, or <code>false</code> on
 failure.</p>
 
-<h3 class="headline headline-php-method">setMulti(array $items, $expire = 0): bool[]</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="setmulti"><code><span class="signature-name">setMulti</span><span class="signature-params">(array $items, int $expire = 0)</span><span class="signature-return">: array</span></code></h3>
 
-<p>Store multiple values at once.</p>
+<p>Stores multiple values at once.</p>
 
-<p>Return value will be an associative array in [key => status] form, where
-status is a boolean true for success, or false for failure.</p>
+<p>Return value will be an associative array in <code>[key =&gt; status]</code> form, where
+status is <code>true</code> for success, or <code>false</code> for failure.</p>
 
-<p>setMulti is preferred over multiple individual set operations as you'll
-set them all in 1 request.</p>
+<p><code>setMulti</code> is preferred over multiple individual <code>set</code> operations, as you'll
+set them all in one request.</p>
 
-<h3 class="headline headline-php-method">delete($key): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="delete"><code><span class="signature-name">delete</span><span class="signature-params">(string $key)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Deletes an item from the cache.<br>
-Returns true if item existed & was successfully deleted, false otherwise.</p>
+<p>Deletes an item from the cache.</p>
 
-<p>Return value is a boolean true when the operation succeeds, or false on
-failure.</p>
+<p>Returns <code>true</code> if the item existed and was successfully deleted, <code>false</code> otherwise.</p>
 
-<h3 class="headline headline-php-method">deleteMulti(array $keys): bool[]</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="deletemulti"><code><span class="signature-name">deleteMulti</span><span class="signature-params">(array $keys)</span><span class="signature-return">: array</span></code></h3>
 
 <p>Deletes multiple items at once (reduced network traffic compared to
-individual operations)</p>
+individual operations).</p>
 
-<p>Return value will be an associative array in [key => status] form, where
-status is a boolean true for success, or false for failure.</p>
+<p>Return value will be an associative array in <code>[key =&gt; status]</code> form, where
+status is <code>true</code> for success, or <code>false</code> for failure.</p>
 
-<h3 class="headline headline-php-method">add($key, $value, $expire = 0): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="add"><code><span class="signature-name">add</span><span class="signature-params">(string $key, mixed $value, int $expire = 0)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Adds an item under new key.</p>
+<p>Adds an item under a new key.</p>
 
-<p>This operation fails (returns false) if the key already exists in cache.
-If the operation succeeds, true will be returned.</p>
+<p>This operation fails (returns <code>false</code>) if the key already exists in cache.
+If the operation succeeds, <code>true</code> will be returned.</p>
 
-<h3 class="headline headline-php-method">replace($key, $value, $expire = 0): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="replace"><code><span class="signature-name">replace</span><span class="signature-params">(string $key, mixed $value, int $expire = 0)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Replaces an item.</p>
 
-<p>This operation fails (returns false) if the key does not yet exist in
-cache. If the operation succeeds, true will be returned.</p>
+<p>This operation fails (returns <code>false</code>) if the key does not yet exist in
+cache. If the operation succeeds, <code>true</code> will be returned.</p>
 
-<h3 class="headline headline-php-method">cas($token, $key, $value, $expire = 0): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="cas"><code><span class="signature-name">cas</span><span class="signature-params">(mixed $token, string $key, mixed $value, int $expire = 0)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Replaces an item in 1 atomic operation, to ensure it didn't change since
+<p>Replaces an item in one atomic operation, to ensure it didn't change since
 it was originally read, when the CAS token was issued.</p>
 
-<p>This operation fails (returns false) if the CAS token didn't match with
-what's currently in cache, when a new value has been written to cache
-after we've fetched it. If the operation succeeds, true will be returned.</p>
+<p>This operation fails (returns <code>false</code>) if the CAS token didn't match with
+what's currently in cache, i.e. when a new value has been written to cache
+after we fetched it. If the operation succeeds, <code>true</code> will be returned.</p>
 
-<h3 class="headline headline-php-method">increment($key, $offset = 1, $initial = 0, $expire = 0): int|bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="increment"><code><span class="signature-name">increment</span><span class="signature-params">(string $key, int $offset = 1, int $initial = 0, int $expire = 0)</span><span class="signature-return">: int|false</span></code></h3>
 
 <p>Increments a counter value, or sets an initial value if it does not yet
 exist.</p>
 
 <p>The new counter value will be returned if this operation succeeds, or
-false for failure (e.g. when the value currently in cache is not a
-number, in which case it can't be incremented)</p>
+<code>false</code> on failure (e.g. when the value currently in cache is not a
+number, in which case it can't be incremented).</p>
 
-<h3 class="headline headline-php-method">decrement($key, $offset = 1, $initial = 0, $expire = 0): int|bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="decrement"><code><span class="signature-name">decrement</span><span class="signature-params">(string $key, int $offset = 1, int $initial = 0, int $expire = 0)</span><span class="signature-return">: int|false</span></code></h3>
 
 <p>Decrements a counter value, or sets an initial value if it does not yet
 exist.</p>
 
 <p>The new counter value will be returned if this operation succeeds, or
-false for failure (e.g. when the value currently in cache is not a
-number, in which case it can't be decremented)</p>
+<code>false</code> on failure (e.g. when the value currently in cache is not a
+number, in which case it can't be decremented).</p>
 
-<h3 class="headline headline-php-method">touch($key, $expire): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="touch"><code><span class="signature-name">touch</span><span class="signature-params">(string $key, int $expire)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Updates an item's expiration time without altering the stored value.</p>
 
-<p>Return value is a boolean true when the operation succeeds, or false on
+<p>Return value is <code>true</code> when the operation succeeds, or <code>false</code> on
 failure.</p>
 
-<h3 class="headline headline-php-method">flush(): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="flush"><code><span class="signature-name">flush</span><span class="signature-params">()</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Clears the entire cache.</p>
 
-<h3 class="headline headline-php-method">getCollection(): KeyValueStore</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="getcollection"><code><span class="signature-name">getCollection</span><span class="signature-params">(string $name)</span><span class="signature-return">: KeyValueStore</span></code></h3>
 
-<p>Returns an isolated subset (collection) in which to store or fetch data
-from.</p>
+<p>Returns an isolated subset (collection) in which to store or fetch data.</p>
 
 <p>A new KeyValueStore object will be returned, one that will only have
 access to this particular subset of data. Exact implementation can vary
-between adapters (e.g. separate database, prefixed keys, ...), but it
+between adapters (e.g. separate database, prefixed keys, &hellip;), but it
 will only ever provide access to data within this collection.</p>
 
-<p>It is not possible to set/fetch data across collections.<br>
-Setting the same key in 2 different collections will store 2 different
-values, that can only be retrieved from their respective collections.<br>
+<p>It is not possible to set or fetch data across collections.
+Setting the same key in two different collections will store two different
+values, which can only be retrieved from their respective collections.
 Flushing a collection will only flush those specific keys and will leave
-keys in other collections untouched.<br>
+keys in other collections untouched.
 Flushing the server, however, will wipe out everything, including data in
 any of the collections on that server.</p>

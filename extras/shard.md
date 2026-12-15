@@ -2,8 +2,9 @@
 layout: extra
 title: Sharding
 description: When you have too much data for (or requests to) 1 little server, this'll let you shard it over multiple cache servers. All data will automatically be distributed evenly across your server pool, so all the individual cache servers only get a fraction of the data & traffic.
+summary: "Spread your data evenly across multiple cache servers, even ones of different types."
 weight: 3
-icon: fa fa-arrows-alt
+icon: servers
 class: MatthiasMullie\Scrapbook\Scale\Shard
 ---
 
@@ -17,7 +18,7 @@ $cache = new \MatthiasMullie\Scrapbook\Adapters\Redis($client);
 // a second Redis server...
 $client2 = new \Redis();
 $client2->connect('192.168.1.101');
-$cache2 = new \MatthiasMullie\Scrapbook\Adapters\Redis($client);
+$cache2 = new \MatthiasMullie\Scrapbook\Adapters\Redis($client2);
 
 // create shard layer over our real caches
 // now $shard will automatically distribute the data across both servers
@@ -31,7 +32,6 @@ $shard->set('key', 'value'); // returns true
 // Shard will know what server it was stored to & will fetch it from there
 $shard->get('key'); // returns 'value'
 ```
-
 
 This class lets you scale your cache cluster by sharding the data across
 multiple cache servers.

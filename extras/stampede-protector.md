@@ -2,8 +2,9 @@
 layout: extra
 title: Stampede protection
 description: A cache stampede happens when there are a lot of requests for data that is not currently in cache, causing a lot of concurrent complex operations. Stampede protector will make sure only the first process executes and the other processes just wait, instead of crippling the server.
+summary: "When a popular value expires, only one process regenerates it while the others briefly wait."
 weight: 2
-icon: fa fa-pause
+icon: shield
 class: MatthiasMullie\Scrapbook\Scale\StampedeProtector
 ---
 
@@ -33,7 +34,7 @@ In those cases, this huge amount of requests for data that is not at that time
 in cache, causes that expensive operation to be executed a lot of times, all at
 once.
 
-StampedeProtector is designed counteract that. If a value can't be found in
+StampedeProtector is designed to counteract that. If a value can't be found in
 cache, something will be stored to another key to indicate it was requested but
 didn't exist. Every follow-up request for a short period of time will find that
 indication and know another process is already generating that result, so those

@@ -1,0 +1,14 @@
+{% comment %}
+Assign the docs pages in reading order: they make up the sidebar and the
+previous/next links. Detail pages are found by layout and sorted by weight.
+{% endcomment %}
+{% assign getting_started_pages = site.pages | where: "url", "/getting-started/" %}
+{% assign adapters_index_pages = site.pages | where: "url", "/adapters/" %}
+{% assign adapter_pages = site.pages | where: "layout", "adapter" | sort: "weight" %}
+{% assign interfaces_index_pages = site.pages | where: "url", "/interfaces/" %}
+{% assign interface_pages = site.pages | where: "layout", "interface" | sort: "weight" %}
+{% assign extras_index_pages = site.pages | where: "url", "/extras/" %}
+{% assign extra_pages = site.pages | where: "layout", "extra" | sort: "weight" %}
+{% assign contribute_pages = site.pages | where: "url", "/contribute/" %}
+{% assign license_pages = site.pages | where: "url", "/license/" %}
+{% assign docs_pages = getting_started_pages | concat: adapters_index_pages | concat: adapter_pages | concat: interfaces_index_pages | concat: interface_pages | concat: extras_index_pages | concat: extra_pages | concat: contribute_pages | concat: license_pages %}

@@ -1,0 +1,53 @@
+---
+layout: base
+---
+{% include docs-pages.html %}
+{% for node in docs_pages %}
+	{% if node.url == page.url %}{% assign current_index = forloop.index0 %}{% endif %}
+{% endfor %}
+
+<div class="container docs">
+	<button class="docs-nav-toggle" type="button" aria-expanded="false" aria-controls="docs-nav">
+		{% include icon.html name="book" %}
+		<span>Browse the docs</span>
+	</button>
+
+	{% include docs-nav.html %}
+
+	<article class="docs-article{% if page.layout != 'docs' %} has-aside{% endif %}" itemprop="mainEntity" itemscope itemtype="https://schema.org/TechArticle">
+		<header class="docs-header">
+			{% if page.eyebrow %}<p class="eyebrow">{{ page.eyebrow }}</p>{% endif %}
+			<h1 itemprop="headline">{{ page.title }}</h1>
+			{% if page.description %}<p class="lead" itemprop="description">{{ page.description }}</p>{% endif %}
+		</header>
+
+		{% if page.layout == "docs" %}
+		<div class="docs-body prose" itemprop="articleBody">
+			{{ content }}
+		</div>
+		{% else %}
+		{{ content }}
+		{% endif %}
+
+		{% if current_index %}
+		<nav class="docs-pager" aria-label="Previous and next page">
+			{% if current_index > 0 %}
+			{% assign previous_index = current_index | minus: 1 %}
+			{% assign previous_page = docs_pages[previous_index] %}
+			<a class="docs-pager-previous" href="{{ site.baseurl }}{{ previous_page.url }}" rel="prev">
+				<span>{% include icon.html name="arrow-left" %} Previous</span>
+				<strong>{{ previous_page.title }}</strong>
+			</a>
+			{% endif %}
+			{% assign next_index = current_index | plus: 1 %}
+			{% if next_index < docs_pages.size %}
+			{% assign next_page = docs_pages[next_index] %}
+			<a class="docs-pager-next" href="{{ site.baseurl }}{{ next_page.url }}" rel="next">
+				<span>Next {% include icon.html name="arrow-right" %}</span>
+				<strong>{{ next_page.title }}</strong>
+			</a>
+			{% endif %}
+		</nav>
+		{% endif %}
+	</article>
+</div>

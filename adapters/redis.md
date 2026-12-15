@@ -5,6 +5,7 @@ description: Redis is often referred to as a data structure server since keys ca
 weight: 1
 image: /public/adapters/redis.jpg
 homepage: https://redis.io
+install: [ 'pecl install redis' ]
 class: MatthiasMullie\Scrapbook\Adapters\Redis
 ---
 
@@ -24,6 +25,4 @@ $cache->get('key'); // returns 'value'
 
 The [PECL Redis extension](https://pecl.php.net/package/redis) is used to
 interface with the Redis server. Just provide a valid `\Redis` object to the
-Redis adapter:
-
-<hr class="sep20">
+Redis adapter.

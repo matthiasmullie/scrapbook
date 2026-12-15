@@ -1,0 +1,52 @@
+<footer class="site-footer">
+	<div class="container site-footer-inner">
+		<div class="site-footer-about">
+			<a class="brand" href="{{ site.baseurl }}/">
+				<img src="{{ site.baseurl }}/public/logo_mark.png" alt="" width="40" height="28">
+				<span>scrapbook</span>
+			</a>
+			<p>One cache API for every PHP cache backend. Free and open source under the <a href="{{ site.baseurl }}/license/">MIT license</a>.</p>
+		</div>
+
+		<nav class="site-footer-links" aria-label="Documentation">
+			<h2>Docs</h2>
+			<ul>
+				<li><a href="{{ site.baseurl }}/getting-started/">Getting started</a></li>
+				<li><a href="{{ site.baseurl }}/adapters/">Adapters</a></li>
+				<li><a href="{{ site.baseurl }}/interfaces/">Interfaces</a></li>
+				<li><a href="{{ site.baseurl }}/extras/">Features</a></li>
+				<li><a href="{{ site.baseurl }}/docs/">API reference</a></li>
+			</ul>
+		</nav>
+
+		<nav class="site-footer-links" aria-label="Project">
+			<h2>Project</h2>
+			<ul>
+				<li><a href="{{ site.github.repo }}">GitHub</a></li>
+				<li><a href="{{ site.packagist }}">Packagist</a></li>
+				<li><a href="{{ site.github.repo }}/blob/master/CHANGELOG.md">Changelog</a></li>
+				<li><a href="{{ site.github.repo }}/issues">Issues</a></li>
+				<li><a href="{{ site.baseurl }}/contribute/">Contributing</a></li>
+			</ul>
+		</nav>
+
+		<nav class="site-footer-links" aria-label="Author">
+			<h2>Author</h2>
+			<ul>
+				<li><a href="https://www.mullie.eu">Matthias Mullie</a></li>
+				<li><a href="https://github.com/matthiasmullie">GitHub</a></li>
+				<li><a href="https://www.linkedin.com/in/matthiasmullie">LinkedIn</a></li>
+				<li><a href="https://stackoverflow.com/users/802993/matthiasmullie">Stack Overflow</a></li>
+				<li><a href="https://www.mullie.eu/about#contact">Contact</a></li>
+			</ul>
+		</nav>
+	</div>
+
+	<div class="container site-footer-bottom">
+		<p>&copy; 2014&ndash;{{ site.time | date: "%Y" }} Matthias Mullie</p>
+		<button class="theme-toggle" type="button" hidden>
+			<span class="theme-toggle-to-dark">{% include icon.html name="moon" %} Dark mode</span>
+			<span class="theme-toggle-to-light" hidden>{% include icon.html name="sun" %} Light mode</span>
+		</button>
+	</div>
+</footer>

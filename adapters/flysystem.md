@@ -4,9 +4,9 @@ title: Flysystem
 description: While it's not the fastest kind of cache in terms of I/O access times, opening a file usually still beats redoing expensive computations.
 weight: 7
 image: /public/adapters/flysystem.jpg
-homepage:
+homepage: https://flysystem.thephpleague.com
+install: [ 'composer require league/flysystem' ]
 class: MatthiasMullie\Scrapbook\Adapters\Flysystem
-composer: [ 'composer require league/flysystem' ]
 ---
 
 ```php
@@ -27,5 +27,3 @@ $cache->get('key'); // returns 'value'
 The filesystem-based adapter uses `league\flysystem` to abstract away the file
 operations, and will work with all kinds of storage that `league\filesystem`
 provides.
-
-<hr class="sep20">

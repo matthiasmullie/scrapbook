@@ -1,0 +1,47 @@
+<nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+	<div class="docs-nav-group">
+		<h2>Start here</h2>
+		<ul>
+			<li><a href="{{ site.baseurl }}/getting-started/"{% if page.url == "/getting-started/" %} aria-current="page"{% endif %}>Getting started</a></li>
+		</ul>
+	</div>
+
+	<div class="docs-nav-group">
+		<h2>Adapters</h2>
+		<ul>
+			<li><a href="{{ site.baseurl }}/adapters/"{% if page.url == "/adapters/" %} aria-current="page"{% endif %}>Overview</a></li>
+			{% for node in adapter_pages %}
+			<li><a href="{{ site.baseurl }}{{ node.url }}"{% if page.url == node.url %} aria-current="page"{% endif %}>{{ node.title }}</a></li>
+			{% endfor %}
+		</ul>
+	</div>
+
+	<div class="docs-nav-group">
+		<h2>Interfaces</h2>
+		<ul>
+			<li><a href="{{ site.baseurl }}/interfaces/"{% if page.url == "/interfaces/" %} aria-current="page"{% endif %}>Overview</a></li>
+			{% for node in interface_pages %}
+			<li><a href="{{ site.baseurl }}{{ node.url }}"{% if page.url == node.url %} aria-current="page"{% endif %}>{{ node.title }}</a></li>
+			{% endfor %}
+		</ul>
+	</div>
+
+	<div class="docs-nav-group">
+		<h2>Features</h2>
+		<ul>
+			<li><a href="{{ site.baseurl }}/extras/"{% if page.url == "/extras/" %} aria-current="page"{% endif %}>Overview</a></li>
+			{% for node in extra_pages %}
+			<li><a href="{{ site.baseurl }}{{ node.url }}"{% if page.url == node.url %} aria-current="page"{% endif %}>{{ node.title }}</a></li>
+			{% endfor %}
+		</ul>
+	</div>
+
+	<div class="docs-nav-group">
+		<h2>Project</h2>
+		<ul>
+			<li><a href="{{ site.baseurl }}/contribute/"{% if page.url == "/contribute/" %} aria-current="page"{% endif %}>Contributing</a></li>
+			<li><a href="{{ site.baseurl }}/license/"{% if page.url == "/license/" %} aria-current="page"{% endif %}>License</a></li>
+			<li><a href="{{ site.baseurl }}/docs/"{% if page.url == "/docs/" %} aria-current="page"{% endif %}>API reference</a></li>
+		</ul>
+	</div>
+</nav>

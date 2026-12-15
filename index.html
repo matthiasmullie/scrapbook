@@ -1,62 +1,235 @@
 ---
 layout: default
 title: Home
-weight: 0
+body_class: home
 ---
 
-<div class="container">
-	<div class="eleven columns">
-		<hr class="sep40">
+{% capture hero_usage %}// the rest of your code never changes
+$cache->set('greeting', 'hello', 3600);
+$cache->get('greeting'); // 'hello'{% endcapture %}
 
-		<h2>What is Scrapbook?</h2>
+<section class="hero">
+	<div class="container hero-inner">
+		<div class="hero-copy">
+			<p class="eyebrow">PHP cache library &middot; MIT licensed</p>
+			<h1>One cache API.<br><span class="hero-highlight">Every backend.</span></h1>
+			<p class="lead">
+				Scrapbook gives you one simple, familiar interface for Memcached, Redis,
+				APCu, SQL databases, the filesystem and more. Write your caching code once,
+				switch backends whenever you like, and stack on extras like transactions or
+				stampede protection.
+			</p>
 
-		<hr class="sep10">
+			<div class="install-box">
+				<span class="install-box-prompt" aria-hidden="true">$</span>
+				<code>composer require matthiasmullie/scrapbook</code>
+			</div>
 
-		<p>
-			Scrapbook is a caching environment for PHP.
-			The cornerstone is <a href="{{ site.baseurl }}/interfaces/key-value-store/">key-value-store</a>, which sets a standard interface for cache adapters to implement.
-			All adapters hide their inner workings behind a shared implementation.
-			Using it means you're not just building for <a href="{{ site.baseurl }}/adapters/memcached/">Memcached</a>.
-			Your code will work just fine on <a href="{{ site.baseurl }}/adapters/">any of the other adapters</a>, without modifications!
-		</p>
-		<p>
-			Having 1 shared interface to connect with all those backends means additional tools can be built on top of them & they'll work for all key-value stores.
-			Like making them <a href="{{ site.baseurl }}/interfaces/psr-cache/">PSR-6</a> or <a href="{{ site.baseurl }}/interfaces/psr-simplecache/">PSR-16</a> compatible. Or implementing a <a href="{{ site.baseurl }}/extras/buffered-cache/">buffered</a> or <a href="{{ site.baseurl }}/extras/transactional-cache/">transactional</a> cache. Or <a href="{{ site.baseurl }}/extras/stampede-protector/">stampede protection</a> or <a href="{{ site.baseurl }}/extras/shard/">sharding</a>.
-		</p>
-	</div>
-
-	<div class="five columns" id="features-adapters">
-		<hr class="sep40">
-
-		<div class="icon-left">
-			<i class="ss-layergroup"></i>
+			<p class="button-row">
+				<a class="button" href="{{ site.baseurl }}/getting-started/">Get started {% include icon.html name="arrow-right" %}</a>
+				<a class="button button-quiet" href="{{ site.github.repo }}">{% include icon.html name="github" %} View on GitHub</a>
+			</p>
 		</div>
 
-		<div class="featured-desc-2">
-			<h3>Adapters</h3>
-			<hr class="sep5">
+		<div class="hero-demo">
+			<div class="code-window" data-tabs>
+				<div class="code-window-tabs" role="tablist" aria-label="Cache backend">
+					<button type="button" role="tab" id="hero-tab-redis" aria-controls="hero-panel-redis" aria-selected="true">Redis</button>
+					<button type="button" role="tab" id="hero-tab-memcached" aria-controls="hero-panel-memcached" aria-selected="false" tabindex="-1">Memcached</button>
+					<button type="button" role="tab" id="hero-tab-sqlite" aria-controls="hero-panel-sqlite" aria-selected="false" tabindex="-1">SQLite</button>
+					<button type="button" role="tab" id="hero-tab-apcu" aria-controls="hero-panel-apcu" aria-selected="false" tabindex="-1">APCu</button>
+				</div>
 
-			<ul class="list-1" style="float: left">
-				<li><a href="{{ site.baseurl }}/adapters/memcached/">Memcached</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/redis/">Redis</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/couchbase/">Couchbase</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/apc/">APC(u)</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/mysql/">MySQL</a></li>
-			</ul>
-			<ul class="list-1" style="float: right">
-				<li><a href="{{ site.baseurl }}/adapters/sqlite/">SQLite</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/postgresql/">PostgreSQL</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/flysystem/">Flysystem</a></li>
-				<li><a href="{{ site.baseurl }}/adapters/memory/">Memory</a></li>
-			</ul>
+				<div class="code-window-panel" role="tabpanel" id="hero-panel-redis" aria-labelledby="hero-tab-redis">
+{% highlight php %}
+use MatthiasMullie\Scrapbook\Adapters;
+
+$client = new \Redis();
+$client->connect('127.0.0.1');
+$cache = new Adapters\Redis($client);
+{% endhighlight %}
+				</div>
+				<div class="code-window-panel" role="tabpanel" id="hero-panel-memcached" aria-labelledby="hero-tab-memcached" hidden>
+{% highlight php %}
+use MatthiasMullie\Scrapbook\Adapters;
+
+$client = new \Memcached();
+$client->addServer('localhost', 11211);
+$cache = new Adapters\Memcached($client);
+{% endhighlight %}
+				</div>
+				<div class="code-window-panel" role="tabpanel" id="hero-panel-sqlite" aria-labelledby="hero-tab-sqlite" hidden>
+{% highlight php %}
+use MatthiasMullie\Scrapbook\Adapters;
+
+$client = new \PDO('sqlite:cache.db');
+
+$cache = new Adapters\SQLite($client);
+{% endhighlight %}
+				</div>
+				<div class="code-window-panel" role="tabpanel" id="hero-panel-apcu" aria-labelledby="hero-tab-apcu" hidden>
+{% highlight php %}
+use MatthiasMullie\Scrapbook\Adapters;
+
+// APCu needs no client: it lives right in PHP
+
+$cache = new Adapters\Apc();
+{% endhighlight %}
+				</div>
+
+				<div class="code-window-shared">
+{% highlight php %}
+{{ hero_usage }}
+{% endhighlight %}
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="section section-adapters" aria-labelledby="adapters-title">
+	<div class="container">
+		<header class="section-header">
+			<h2 id="adapters-title">Works with what you already run</h2>
+			<p>Nine adapters, one interface. Start with whatever is in your stack today and swap it out later without touching your code.</p>
+		</header>
+
+		{% assign adapter_pages = site.pages | where: "layout", "adapter" | sort: "weight" %}
+		<ul class="logo-grid">
+			{% for node in adapter_pages %}
+			<li>
+				<a href="{{ site.baseurl }}{{ node.url }}">
+					<img src="{{ site.baseurl }}{{ node.image }}" alt="" width="400" height="200" loading="lazy">
+					<span>{{ node.title }}</span>
+				</a>
+			</li>
+			{% endfor %}
+		</ul>
+	</div>
+</section>
+
+<section class="section section-alt section-layers" aria-labelledby="layers-title">
+	<div class="container layers-inner">
+		<div class="layers-copy">
+			<p class="eyebrow">How it works</p>
+			<h2 id="layers-title">Wrap it. Stack it. It's still a cache.</h2>
+			<p>
+				Every adapter and every feature implements the same
+				<a href="{{ site.baseurl }}/interfaces/key-value-store/">KeyValueStore</a> interface.
+				Features simply wrap around a cache, and are a cache themselves.
+				So they stack: in any order, on any backend.
+			</p>
+			<p>
+				Want a local buffer and transactions on top of Redis, exposed as a standard
+				<a href="{{ site.baseurl }}/interfaces/psr-simplecache/">PSR-16</a> cache?
+				That's four lines.
+			</p>
+
+<pre class="layers-code highlight"><code><span class="layers-line" data-layer="adapter"><span class="nv">$cache</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Adapters\Redis</span><span class="p">(</span><span class="nv">$client</span><span class="p">);</span></span>
+<span class="layers-line" data-layer="buffer"><span class="nv">$cache</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Buffered\BufferedStore</span><span class="p">(</span><span class="nv">$cache</span><span class="p">);</span></span>
+<span class="layers-line" data-layer="transactions"><span class="nv">$cache</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Buffered\TransactionalStore</span><span class="p">(</span><span class="nv">$cache</span><span class="p">);</span></span>
+<span class="layers-line" data-layer="psr16"><span class="nv">$cache</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Psr16\SimpleCache</span><span class="p">(</span><span class="nv">$cache</span><span class="p">);</span></span></code></pre>
+		</div>
+
+		<div class="layers-visual" aria-hidden="true">
+			<div class="layer layer-psr16" data-layer="psr16">
+				<span class="layer-label">PSR-16 SimpleCache</span>
+				<div class="layer layer-transactions" data-layer="transactions">
+					<span class="layer-label">TransactionalStore</span>
+					<div class="layer layer-buffer" data-layer="buffer">
+						<span class="layer-label">BufferedStore</span>
+						<div class="layer layer-adapter" data-layer="adapter">
+							<span class="layer-label">Redis</span>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 
-	<hr class="sep30">
-</div>
+	<div class="container">
+		{% assign extra_pages = site.pages | where: "layout", "extra" | sort: "weight" %}
+		<ul class="feature-grid">
+			{% for node in extra_pages %}
+			<li class="card card-link">
+				<span class="card-icon">{% include icon.html name=node.icon %}</span>
+				<h3><a href="{{ site.baseurl }}{{ node.url }}">{{ node.title }}</a></h3>
+				<p>{{ node.summary }}</p>
+			</li>
+			{% endfor %}
+		</ul>
+	</div>
+</section>
 
-{% include build.html %}
+<section class="section section-builder" id="builder" aria-labelledby="builder-title">
+	<div class="container">
+		<header class="section-header">
+			<h2 id="builder-title">Build your cache</h2>
+			<p>Pick a backend, add the features you need and choose your interface. Here's everything you need to get going.</p>
+		</header>
 
-<hr class="sep30">
+		{% include builder.html %}
+	</div>
+</section>
 
-{% include features.html %}
+<section class="section section-alt section-trust" aria-labelledby="trust-title">
+	<div class="container">
+		<header class="section-header">
+			<h2 id="trust-title">Built to be depended on</h2>
+			<p>Caching sits right in your critical path. Scrapbook takes that seriously.</p>
+		</header>
+
+		<ul class="trust-grid">
+			<li>
+				<span class="card-icon">{% include icon.html name="check-circle" %}</span>
+				<h3>Thoroughly tested</h3>
+				<p>Every change is <a href="{{ site.github.repo }}/actions/workflows/test.yml">tested</a> against every adapter, from PHP 8.1 onwards, with real Memcached, Redis, Couchbase, MySQL &amp; PostgreSQL servers.</p>
+			</li>
+			<li>
+				<span class="card-icon">{% include icon.html name="link" %}</span>
+				<h3>Standards compliant</h3>
+				<p>Drop-in <a href="{{ site.baseurl }}/interfaces/psr-cache/">PSR-6</a> and <a href="{{ site.baseurl }}/interfaces/psr-simplecache/">PSR-16</a> implementations, so it plays nicely with frameworks and other libraries.</p>
+			</li>
+			<li>
+				<span class="card-icon">{% include icon.html name="file" %}</span>
+				<h3>MIT licensed</h3>
+				<p>Free and open source. Use it in any project, commercial or not, <a href="{{ site.baseurl }}/license/">without restriction</a>.</p>
+			</li>
+			<li>
+				<span class="card-icon">{% include icon.html name="clock" %}</span>
+				<h3>Maintained since 2014</h3>
+				<p>A decade of fixes and improvements, kept up to date with every new PHP release. See the <a href="{{ site.github.repo }}/blob/master/CHANGELOG.md">changelog</a>.</p>
+			</li>
+		</ul>
+
+		<ul class="badges" aria-label="Project status">
+			<li><a href="{{ site.github.repo }}/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/matthiasmullie/scrapbook/test.yml?branch=master&amp;style=flat-square&amp;label=tests" alt="Test status" height="20" loading="lazy"></a></li>
+			<li><a href="https://codecov.io/gh/matthiasmullie/scrapbook"><img src="https://img.shields.io/codecov/c/gh/matthiasmullie/scrapbook?style=flat-square" alt="Code coverage" height="20" loading="lazy"></a></li>
+			<li><a href="{{ site.packagist }}"><img src="https://img.shields.io/packagist/v/matthiasmullie/scrapbook?style=flat-square" alt="Latest version" height="20" loading="lazy"></a></li>
+			<li><a href="{{ site.packagist }}"><img src="https://img.shields.io/packagist/dt/matthiasmullie/scrapbook?style=flat-square" alt="Total downloads" height="20" loading="lazy"></a></li>
+			<li><a href="{{ site.github.repo }}"><img src="https://img.shields.io/github/stars/matthiasmullie/scrapbook?style=flat-square" alt="Total stars" height="20" loading="lazy"></a></li>
+		</ul>
+	</div>
+</section>
+
+<section class="section section-involved" aria-labelledby="involved-title">
+	<div class="container">
+		<header class="section-header">
+			<h2 id="involved-title">Get involved</h2>
+			<p>Scrapbook is a community project. Every bug report and pull request makes it better.</p>
+		</header>
+
+		<div class="involved-grid">
+			<div class="card">
+				<span class="card-icon">{% include icon.html name="bug" %}</span>
+				<h3>Found a bug?</h3>
+				<p>Please <a href="{{ site.github.repo }}/issues/new">open an issue</a>. Include your code and the result you expected, and it'll be much easier to fix. Bonus points for a failing test!</p>
+			</div>
+			<div class="card">
+				<span class="card-icon">{% include icon.html name="pull-request" %}</span>
+				<h3>Want to contribute?</h3>
+				<p>Fork the <a href="{{ site.github.repo }}">repository</a> and send a pull request. Any kind of help is welcome. The <a href="{{ site.baseurl }}/contribute/">contributing guide</a> explains how to run the tests.</p>
+			</div>
+		</div>
+	</div>
+</section>

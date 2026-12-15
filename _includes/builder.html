@@ -1,0 +1,62 @@
+<div class="builder">
+	<form class="builder-options" aria-label="Cache configuration">
+		<fieldset>
+			<legend>1. Backend</legend>
+			<div class="chips">
+				<label class="chip"><input type="radio" name="adapter" value="memcached" checked><span>Memcached</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="redis"><span>Redis</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="couchbase"><span>Couchbase</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="apc"><span>APCu</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="mysql"><span>MySQL</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="sqlite"><span>SQLite</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="pgsql"><span>PostgreSQL</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="flysystem"><span>Flysystem</span></label>
+				<label class="chip"><input type="radio" name="adapter" value="memory"><span>Memory</span></label>
+			</div>
+		</fieldset>
+
+		<fieldset>
+			<legend>2. Features <span class="legend-note">optional, pick any</span></legend>
+			<div class="chips">
+				<label class="chip chip-check"><input type="checkbox" name="extra" value="buffered"><span>Local buffer</span></label>
+				<label class="chip chip-check"><input type="checkbox" name="extra" value="transactional"><span>Transactions</span></label>
+				<label class="chip chip-check"><input type="checkbox" name="extra" value="stampede"><span>Stampede protection</span></label>
+				<label class="chip chip-check"><input type="checkbox" name="extra" value="shard"><span>Sharding</span></label>
+			</div>
+		</fieldset>
+
+		<fieldset>
+			<legend>3. Interface</legend>
+			<div class="chips">
+				<label class="chip"><input type="radio" name="type" value="keyvaluestore" checked><span>KeyValueStore</span></label>
+				<label class="chip"><input type="radio" name="type" value="psr6"><span>PSR-6</span></label>
+				<label class="chip"><input type="radio" name="type" value="psr16"><span>PSR-16</span></label>
+			</div>
+		</fieldset>
+	</form>
+
+	<div class="builder-output">
+		<div class="code-window">
+			<div class="code-window-title">{% include icon.html name="terminal" %} Install</div>
+			<div class="highlight"><pre><code id="builder-install">composer require matthiasmullie/scrapbook
+pecl install memcached</code></pre></div>
+		</div>
+
+		<div class="code-window">
+			<div class="code-window-title">{% include icon.html name="file" %} cache.php</div>
+{% highlight php %}
+// create \Memcached object pointing to your Memcached server
+$client = new \Memcached();
+$client->addServer('localhost', 11211);
+// create Scrapbook cache object
+$cache = new \MatthiasMullie\Scrapbook\Adapters\Memcached($client);
+
+// set a value
+$cache->set('key', 'value'); // returns true
+
+// get a value
+$cache->get('key'); // returns 'value'
+{% endhighlight %}
+		</div>
+	</div>
+</div>

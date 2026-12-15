@@ -1,6 +1,6 @@
 # Setup
 title:            Scrapbook &middot; PHP cache library
-description:      'Scrapbook is a PHP cache library, with adapters for e.g. Memcached, Redis, Couchbase, APC(u), SQL and additional capabilities (e.g. transactions) built on top.'
+description:      'Scrapbook is a PHP cache library, with adapters for e.g. Memcached, Redis, Couchbase, APCu, SQL and additional capabilities (e.g. transactions) built on top.'
 url:              https://www.scrapbook.cash
 domain:           www.scrapbook.cash
 baseurl:          ""
@@ -8,21 +8,33 @@ image:            /public/logo.png
 
 author:
   name:           'Matthias Mullie'
-  gplus:          https://plus.google.com/u/0/114103174273569238978
   twitter:        matthiasmullie
-
-twitter:          scrapbook_cache
-
-paginate:         5
-
-# Custom vars
-version:          1.0.0
 
 github:
   repo:           https://github.com/matthiasmullie/scrapbook
 
+packagist:        https://packagist.org/packages/matthiasmullie/scrapbook
+api_docs:         https://docs.scrapbook.cash
+
 permalink:        /:title/
 
-gems:
+markdown:         kramdown
+kramdown:
+  input:          GFM
+  syntax_highlighter: rouge
+
+plugins:
   # Generate sitemap
   - jekyll-sitemap
+
+exclude:
+  - Dockerfile
+  - docker-compose.yml
+  - makefile
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - .idea
+  - vendor
+  - node_modules
+  - .jekyll-cache

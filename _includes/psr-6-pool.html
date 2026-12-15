@@ -1,53 +1,35 @@
-<h3 class="headline headline-php-method">getItem($key): Item</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="getitem"><code><span class="signature-name">getItem</span><span class="signature-params">(string $key)</span><span class="signature-return">: CacheItemInterface</span></code></h3>
 
-<p>Returns a Cache Item representing the specified key.</p>
+<p>Returns a cache item representing the specified key.</p>
 
-<h3 class="headline headline-php-method">getItems(array $keys = array()): Item[]</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="getitems"><code><span class="signature-name">getItems</span><span class="signature-params">(array $keys = [])</span><span class="signature-return">: iterable</span></code></h3>
 
 <p>Returns a traversable set of cache items.</p>
 
-<h3 class="headline headline-php-method">hasItem($key): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="hasitem"><code><span class="signature-name">hasItem</span><span class="signature-params">(string $key)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Confirms if the cache contains specified cache item.</p>
+<p>Confirms if the cache contains the specified cache item.</p>
 
-<h3 class="headline headline-php-method">clear(): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="clear"><code><span class="signature-name">clear</span><span class="signature-params">()</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Deletes all items in the pool.</p>
 
-<h3 class="headline headline-php-method">deleteItem($key): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="deleteitem"><code><span class="signature-name">deleteItem</span><span class="signature-params">(string $key)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Removes the item from the pool.</p>
 
-<h3 class="headline headline-php-method">deleteItems(array $keys): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="deleteitems"><code><span class="signature-name">deleteItems</span><span class="signature-params">(array $keys)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Removes multiple items from the pool.</p>
 
-<h3 class="headline headline-php-method">save(CacheItemInterface $item): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="save"><code><span class="signature-name">save</span><span class="signature-params">(CacheItemInterface $item)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Persists a cache item immediately.</p>
 
-<h3 class="headline headline-php-method">saveDeferred(CacheItemInterface $item): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="savedeferred"><code><span class="signature-name">saveDeferred</span><span class="signature-params">(CacheItemInterface $item)</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Sets a cache item to be persisted later.</p>
 
-<h3 class="headline headline-php-method">commit(): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="commit"><code><span class="signature-name">commit</span><span class="signature-params">()</span><span class="signature-return">: bool</span></code></h3>
 
 <p>Persists any deferred cache items.</p>

@@ -1,47 +1,31 @@
-<h3 class="headline headline-php-method">get($key): mixed</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="get"><code><span class="signature-name">get</span><span class="signature-params">(string $key, mixed $default = null)</span><span class="signature-return">: mixed</span></code></h3>
 
-<p>Fetch a value from the cache.</p>
+<p>Fetches a value from the cache, or returns <code>$default</code> if it does not exist.</p>
 
-<h3 class="headline headline-php-method">set($key, $value, $ttl): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="set"><code><span class="signature-name">set</span><span class="signature-params">(string $key, mixed $value, int|\DateInterval|null $ttl = null)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Persist data in the cache, uniquely referenced by a key with an optional expiration TTL time.</p>
+<p>Persists data in the cache, uniquely referenced by a key, with an optional expiration TTL.</p>
 
-<h3 class="headline headline-php-method">delete(): void</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="delete"><code><span class="signature-name">delete</span><span class="signature-params">(string $key)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Delete an item from the cache by its unique key.</p>
+<p>Deletes an item from the cache by its unique key.</p>
 
-<h3 class="headline headline-php-method">clear(): void</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="clear"><code><span class="signature-name">clear</span><span class="signature-params">()</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Wipe clean the entire cache's keys.</p>
+<p>Wipes clean the entire cache's keys.</p>
 
-<h3 class="headline headline-php-method">getMultiple($keys): mixed[]</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="getmultiple"><code><span class="signature-name">getMultiple</span><span class="signature-params">(iterable $keys, mixed $default = null)</span><span class="signature-return">: iterable</span></code></h3>
 
-<p>Obtain multiple cache items by their unique keys.</p>
+<p>Obtains multiple cache items by their unique keys.</p>
 
-<h3 class="headline headline-php-method">setMultiple($items, $ttl): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="setmultiple"><code><span class="signature-name">setMultiple</span><span class="signature-params">(iterable $values, int|\DateInterval|null $ttl = null)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Persisting a set of key => value pairs in the cache, with an optional TTL.</p>
+<p>Persists a set of <code>key =&gt; value</code> pairs in the cache, with an optional TTL.</p>
 
-<h3 class="headline headline-php-method">deleteMultiple($keys): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="deletemultiple"><code><span class="signature-name">deleteMultiple</span><span class="signature-params">(iterable $keys)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Delete multiple cache items in a single operation.</p>
+<p>Deletes multiple cache items in a single operation.</p>
 
-<h3 class="headline headline-php-method">has($key): bool</h3>
-<span class="brd-headling"></span>
-<div class="clearfix"></div>
+<h3 class="method-name" id="has"><code><span class="signature-name">has</span><span class="signature-params">(string $key)</span><span class="signature-return">: bool</span></code></h3>
 
-<p>Identify if an item is in the cache.</p>
+<p>Determines whether an item is present in the cache.</p>

@@ -1,0 +1,27 @@
+{% assign url_parts = page.url | split: "/" %}
+{% assign url_section = url_parts[1] %}
+<header class="site-header">
+	<div class="container site-header-inner">
+		<a class="brand" href="{{ site.baseurl }}/" aria-label="Scrapbook home">
+			<img src="{{ site.baseurl }}/public/logo_mark.png" alt="" width="40" height="28">
+			<span>scrapbook</span>
+		</a>
+
+		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+			<span class="nav-toggle-open">{% include icon.html name="menu" %}</span>
+			<span class="nav-toggle-close">{% include icon.html name="close" %}</span>
+		</button>
+
+		<nav class="site-nav" id="site-nav" aria-label="Main">
+			<ul>
+				<li><a href="{{ site.baseurl }}/getting-started/"{% if url_section == "getting-started" or url_section == "interfaces" or url_section == "contribute" or url_section == "license" %} aria-current="page"{% endif %}>Docs</a></li>
+				<li><a href="{{ site.baseurl }}/adapters/"{% if url_section == "adapters" %} aria-current="page"{% endif %}>Adapters</a></li>
+				<li><a href="{{ site.baseurl }}/extras/"{% if url_section == "extras" %} aria-current="page"{% endif %}>Features</a></li>
+				<li><a href="{{ site.baseurl }}/docs/"{% if url_section == "docs" %} aria-current="page"{% endif %}>API reference</a></li>
+				<li class="site-nav-external">
+					<a href="{{ site.github.repo }}">{% include icon.html name="github" %}<span>GitHub</span></a>
+				</li>
+			</ul>
+		</nav>
+	</div>
+</header>

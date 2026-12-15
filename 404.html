@@ -4,14 +4,12 @@ title: "404: Page not found"
 permalink: 404.html
 ---
 
-<div class="container">
-  <div class="sixteen columns">
-    <section id="not-found">
-      <h2>404</h2>
-      <h3>Page not found</h3>
-      <p>Sorry, we've misplaced that URL or it's pointing to something that doesn't exist. <a href="{{ site.baseurl }}/">Head back home</a> to try finding it again.<br />
-        <br />
-        <a href="{{ site.baseurl }}/" class="button line-color centered"><i class="ss-left"></i> Back to Home Page</a> </p>
-    </section>
-  </div>
-</div>
+<section class="container not-found">
+	<p class="eyebrow">404</p>
+	<h1>Cache miss!</h1>
+	<p class="lead">We couldn't find that page. It may have moved, or never existed in the first place.</p>
+	<p class="button-row">
+		<a class="button" href="{{ site.baseurl }}/">{% include icon.html name="arrow-left" %} Back home</a>
+		<a class="button button-quiet" href="{{ site.baseurl }}/getting-started/">Read the docs</a>
+	</p>
+</section>

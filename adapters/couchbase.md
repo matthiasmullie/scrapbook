@@ -5,6 +5,7 @@ description: Engineered to meet the elastic scalability, consistent high perform
 weight: 2
 image: /public/adapters/couchbase.jpg
 homepage: https://www.couchbase.com
+install: [ 'pecl install couchbase', 'composer require couchbase/couchbase' ]
 class: MatthiasMullie\Scrapbook\Adapters\Couchbase
 ---
 
@@ -30,6 +31,4 @@ The [PECL Couchbase extension](https://pecl.php.net/package/couchbase) and
 [couchbase/couchbase package](https://packagist.org/packages/couchbase/couchbase)
 are used to interface with the Couchbase server. Just provide valid
 `\Couchbase\Collection`, `\Couchbase\Management\BucketManager` and
-`\Couchbase\Bucket` objects to the Couchbase adapter:
-
-<hr class="sep20">
+`\Couchbase\Bucket` objects to the Couchbase adapter.

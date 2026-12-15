@@ -1,0 +1,43 @@
+<aside class="docs-aside">
+	<div class="docs-aside-inner">
+		{% if page.image %}
+		<div class="docs-aside-logo">
+			<img src="{{ site.baseurl }}{{ page.image }}" alt="{{ page.title }} logo" width="400" height="200">
+		</div>
+		{% endif %}
+
+		<div class="docs-aside-section">
+			<h2>Install</h2>
+			<div class="code-block code-block-shell">
+				<pre><code>composer require matthiasmullie/scrapbook{% for requirement in page.install %}
+{{ requirement }}{% endfor %}</code></pre>
+			</div>
+		</div>
+
+		<div class="docs-aside-section">
+			<h2>Links</h2>
+			<ul class="docs-aside-links">
+				{% if page.homepage %}
+				<li><a href="{{ page.homepage }}">{% include icon.html name="external" %} {{ page.title }} homepage</a></li>
+				{% endif %}
+				{% if page.class %}
+				{% assign class_path = page.class | remove_first: 'MatthiasMullie\Scrapbook\' | replace: '\', '/' %}
+				<li><a href="{{ site.api_docs }}/master/classes/{{ page.class | replace: '\', '-' }}.html">{% include icon.html name="book" %} API reference</a></li>
+				<li><a href="{{ site.github.repo }}/blob/master/src/{{ class_path }}.php">{% include icon.html name="github" %} Source on GitHub</a></li>
+				{% endif %}
+				{% if page.namespace %}
+				{% assign namespace_path = page.namespace | remove_first: 'MatthiasMullie\Scrapbook\' | replace: '\', '/' %}
+				<li><a href="{{ site.api_docs }}/master/namespaces/{{ page.namespace | replace: '\', '-' | downcase }}.html">{% include icon.html name="book" %} API reference</a></li>
+				<li><a href="{{ site.github.repo }}/tree/master/src/{{ namespace_path }}">{% include icon.html name="github" %} Source on GitHub</a></li>
+				{% endif %}
+			</ul>
+		</div>
+
+		{% if page.class or page.namespace %}
+		<div class="docs-aside-section">
+			<h2>{% if page.class %}Class{% else %}Namespace{% endif %}</h2>
+			<code class="docs-aside-class">{% if page.class %}{{ page.class }}{% else %}{{ page.namespace }}{% endif %}</code>
+		</div>
+		{% endif %}
+	</div>
+</aside>

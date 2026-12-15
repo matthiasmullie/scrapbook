@@ -1,0 +1,86 @@
+/*
+ * Styles for the versions index of docs.scrapbook.cash, when it is shown
+ * in the iframe on www.scrapbook.cash/docs/. That page loads this file,
+ * and api-reference.js adds the "is-embedded" class when it is framed.
+ * Keep the colors in sync with the tokens in site.css.
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+html.is-embedded {
+	color-scheme: light dark;
+
+	--color-bg: light-dark(#fbf8f3, #1a1917);
+	--color-surface: light-dark(#ffffff, #282521);
+	--color-text: light-dark(#2b2926, #ede8df);
+	--color-border: light-dark(#e6ddcf, #3a3631);
+	--color-accent: light-dark(#c9461b, #f07a4f);
+	--color-accent-soft: light-dark(#fbe5d9, #3b2519);
+
+	background: var(--color-bg);
+}
+
+html.is-embedded[data-theme="light"] {
+	color-scheme: light;
+}
+
+html.is-embedded[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+html.is-embedded body {
+	margin: 0;
+	padding: 4px;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 17px;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+}
+
+html.is-embedded h1 {
+	margin: 0 0 16px;
+	font-size: 1.6rem;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+
+html.is-embedded ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+	gap: 10px;
+}
+
+html.is-embedded li {
+	margin: 0;
+}
+
+html.is-embedded a {
+	display: block;
+	padding: 10px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	background: var(--color-surface);
+	color: var(--color-text);
+	font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.9rem;
+	font-weight: 500;
+	text-decoration: none;
+	transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+html.is-embedded a:hover {
+	border-color: var(--color-accent);
+	background: var(--color-accent-soft);
+	color: var(--color-accent);
+}
+
+html.is-embedded a:focus-visible {
+	outline: 3px solid #1c7fc4;
+	outline-offset: 2px;
+}

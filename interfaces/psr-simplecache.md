@@ -3,7 +3,7 @@ layout: interface
 title: PSR-16 simple-cache
 description: psr/simple-cache is a PHP-FIG (Framework Interop Group) standard for a driver model cache implementation. It's a relatively simple & straightforward driver model interface, very similar to KeyValueStore.
 weight: 2
-icon: fa fa-gear
+icon: key
 class: MatthiasMullie\Scrapbook\Psr16\SimpleCache
 ---
 
@@ -24,14 +24,12 @@ $value = $simplecache->get('key');
 $simplecache->set('key', 'updated-value');
 ```
 
-<hr class="sep10">
-
 [PSR-16](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-16-simple-cache.md)
 (a PHP-FIG standard) is a second PHP-FIG cache standard. It's a driver model
 just like KeyValueStore, and it works very much in the same way.
 
-It doesn't let you do too many operations. If `get`, `set`, `delete` (and their
-*multi counterparts) and `delete` is all you need, you're probably better off
+It doesn't support too many operations, but if `get`, `set` and `delete` (and their
+`*Multiple` counterparts) are all you need, you're probably better off
 using this (or psr/cache) as this interface is also supported by other cache
 libraries.
 
@@ -39,10 +37,6 @@ This interface bridges the gap between KeyValueStore based adapters & features,
 and PSR-16: any of the Scrapbook tools are accessible in a PSR-16 compatible
 manner.
 
-<hr class="sep20">
-
 ## Methods
-
-<hr class="sep10">
 
 {% include psr-16-cache.html %}

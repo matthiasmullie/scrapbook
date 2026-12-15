@@ -5,6 +5,7 @@ description: APC(u) is a free and open opcode cache for PHP. Its goal is to prov
 weight: 3
 image: /public/adapters/apc.jpg
 homepage: https://php.net/manual/en/book.apc.php
+install: [ 'pecl install apcu' ]
 class: MatthiasMullie\Scrapbook\Adapters\Apc
 ---
 
@@ -23,5 +24,3 @@ With APC, there is no "cache server", the data is just cached on the executing
 machine and available to all PHP processes on that machine. The PECL
 [APC](https://pecl.php.net/package/APC) or [APCu](https://pecl.php.net/package/APCu)
 extensions can be used.
-
-<hr class="sep20">

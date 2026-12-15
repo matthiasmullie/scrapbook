@@ -5,6 +5,7 @@ description: Memcached is an in-memory key-value store for small chunks of arbit
 weight: 0
 image: /public/adapters/memcached.jpg
 homepage: https://memcached.org
+install: [ 'pecl install memcached' ]
 class: MatthiasMullie\Scrapbook\Adapters\Memcached
 ---
 
@@ -24,6 +25,4 @@ $cache->get('key'); // returns 'value'
 
 The [PECL Memcached extension](https://pecl.php.net/package/memcached) is used
 to interface with the Memcached server.
-Just provide a valid `\Memcached` object to the Memcached adapter:
-
-<hr class="sep20">
+Just provide a valid `\Memcached` object to the Memcached adapter.

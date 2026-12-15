@@ -2,8 +2,9 @@
 layout: extra
 title: Local buffer
 description: BufferedStore helps reduce requests to your real cache. If you need to request the same value more than once (from various places in your code), it can be a pain to keep that value around. Requesting it again from cache would be easier, but then you get some latency from the connection to the cache server.
+summary: "Keeps values you've already used in memory, so repeated lookups within a request don't go back to the server."
 weight: 0
-icon: fa fa-rocket
+icon: zap
 class: MatthiasMullie\Scrapbook\Buffered\BufferedStore
 ---
 
@@ -25,15 +26,10 @@ $buffered->set('key', 'value'); // returns true
 $buffered->get('key'); // returns 'value'
 ```
 
-BufferedStore helps reduce requests to your real cache. If you need to request
-the same value more than once (from various places in your code), it can be a
-pain to keep that value around. Requesting it again from cache would be easier,
-but then you get some latency from the connection to the cache server.
-
 BufferedStore will keep known values (items that you've already requested or
 written yourself) in memory. Every time you need that value in the same request,
 it'll just get it from memory instead of going out to the cache server.
 
 BufferedStore just wraps around any KeyValueStore and is itself a KeyValueStore.
 Just use it like you would call any cache, but enjoy the reduced headaches about
-requesting the same date multiple times!
+requesting the same data multiple times!
