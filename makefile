@@ -14,8 +14,8 @@ install:
 	mv composer.bak composer.json
 
 docs:
-	docker run --rm -v $$(pwd)/docs:/data/docs -w /data php:cli bash -c "\
-		apt-get update && apt-get install -y wget git libonig5 zip unzip;\
+	docker run --rm -v $$(pwd)/docs:/data/docs -w /data php:8.5-cli bash -c "\
+		apt update && apt install -y wget git libonig5 zip unzip;\
 		docker-php-ext-install mbstring zip;\
 		wget -q -O - https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer;\
 		wget -q https://phpdoc.org/phpDocumentor.phar;\
