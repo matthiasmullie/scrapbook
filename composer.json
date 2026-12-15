@@ -1,7 +1,7 @@
 {
   "name": "matthiasmullie/scrapbook",
   "type": "library",
-  "description": "Scrapbook is a PHP cache library, with adapters for e.g. Memcached, Redis, Couchbase, APCu, SQL and additional capabilities (e.g. transactions, stampede protection) built on top.",
+  "description": "Scrapbook gives you one simple, familiar interface for Memcached, Redis, APCu, SQL databases, the filesystem and more. Write your caching code once, switch backends whenever you like, and stack on extras like transactions or stampede protection.",
   "keywords": [
     "cache", "caching",
     "key", "value", "store",
