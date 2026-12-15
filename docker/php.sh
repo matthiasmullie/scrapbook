@@ -1,8 +1,8 @@
 #!/bin/bash
 
-apt-get update
-apt-get install --reinstall -y ca-certificates
-apt-get install -y libssl-dev zlib1g-dev libzip-dev libmemcached-dev libpq-dev git wget
+apt update
+apt install --reinstall -y ca-certificates
+apt install -y libssl-dev zlib1g-dev libzip-dev libonig5 libmemcached-dev libpq-dev git wget
 
 # build cmake; the apt-get version is too old for couchbase
 wget https://github.com/Kitware/CMake/releases/download/v3.29.3/cmake-3.29.3.tar.gz -P /tmp
@@ -20,6 +20,7 @@ pecl install -f apcu
 pecl install -f memcached
 pecl install -f redis
 
+docker-php-ext-install mbstring
 docker-php-ext-enable apcu
 echo "apc.enable_cli=1" >> /usr/local/etc/php/php.ini
 docker-php-ext-enable xdebug
