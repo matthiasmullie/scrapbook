@@ -1,4 +1,5 @@
-[![Scrapbook PHP cache](https://www.scrapbook.cash/public/logo_side.png)](https://www.scrapbook.cash)
+[![Scrapbook PHP cache](https://www.scrapbook.cash//public/logo_mark.png)](https://www.scrapbook.cash)
+# Scrapbook
 
 [![Build status](https://img.shields.io/github/actions/workflow/status/matthiasmullie/scrapbook/test.yml?branch=master&style=flat-square)](https://github.com/matthiasmullie/scrapbook/actions/workflows/test.yml)
 [![Code coverage](https://img.shields.io/codecov/c/gh/matthiasmullie/scrapbook?style=flat-square)](https://codecov.io/gh/matthiasmullie/scrapbook)
@@ -6,7 +7,8 @@
 [![Downloads total](https://img.shields.io/packagist/dt/matthiasmullie/scrapbook?style=flat-square)](https://packagist.org/packages/matthiasmullie/scrapbook)
 [![License](https://img.shields.io/packagist/l/matthiasmullie/scrapbook?style=flat-square)](https://github.com/matthiasmullie/scrapbook/blob/master/LICENSE)
 
-Documentation: https://www.scrapbook.cash - API reference: https://docs.scrapbook.cash
+Documentation & guides: https://www.scrapbook.cash
+
 
 # Table of contents
 
