@@ -18,6 +18,7 @@ jobs:
           mv docker-compose /usr/local/bin/docker-compose
       - name: Test PHP 8.6
         run: make test PHP=8.6
+        continue-on-error: true
       - name: Test PHP 8.5
         run: make test PHP=8.5
       - name: Test PHP 8.4

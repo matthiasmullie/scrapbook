@@ -39,7 +39,7 @@ if [[ `php-config --vernum` -ge 86000 ]]; then
   pecl channel-update pecl.php.net
 fi
 
-pecl install -f couchbase
+pecl install -f couchbase-4.5.0
 docker-php-ext-enable couchbase
 
 mkdir /tmp/cache # flysystem cache dir
