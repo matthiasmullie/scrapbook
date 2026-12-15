@@ -51,16 +51,13 @@ abstract class AbstractRepositoryTestCase extends AbstractPsr6TestCase
         // grab repository from pool
         $object = new \ReflectionObject($pool);
         $property = $object->getProperty('repository');
-        $property->setAccessible(true);
         $repository = $property->getValue($pool);
 
         // grab repository queues
         $object = new \ReflectionObject($repository);
         $property = $object->getProperty('unresolved');
-        $property->setAccessible(true);
         $unresolved = $property->getValue($repository);
         $property = $object->getProperty('resolved');
-        $property->setAccessible(true);
         $resolved = $property->getValue($repository);
 
         return [$unresolved, $resolved];

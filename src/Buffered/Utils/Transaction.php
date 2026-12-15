@@ -290,7 +290,10 @@ class Transaction implements KeyValueStore
      */
     public function cas(mixed $token, string $key, mixed $value, int $expire = 0): bool
     {
-        $originalValue = $this->tokens[$token] ?? null;
+        $originalValue = null;
+        if ($token !== null && isset($this->tokens[$token])) {
+            $originalValue = $this->tokens[$token];
+        }
 
         // value is no longer the same as what we used for token
         if (serialize($this->get($key)) !== $originalValue) {

@@ -1,6 +1,11 @@
 # Changelog
 
 
+## [1.5.6] - 2026-12-15
+### Fixed
+- Fixed PHP 8.5 deprecation of null as an array offset
+
+
 ## [1.5.5] - 2026-11-03
 ### Fixed
 - Fixed PHP 8.6 deprecation of spl_object_hash
@@ -370,3 +375,4 @@
 [1.5.3]: https://github.com/matthiasmullie/scrapbook/compare/1.5.2...1.5.3
 [1.5.4]: https://github.com/matthiasmullie/scrapbook/compare/1.5.3...1.5.4
 [1.5.5]: https://github.com/matthiasmullie/scrapbook/compare/1.5.4...1.5.5
+[1.5.6]: https://github.com/matthiasmullie/scrapbook/compare/1.5.5...1.5.6

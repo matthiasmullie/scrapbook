@@ -14,8 +14,8 @@ install:
 	mv composer.bak composer.json
 
 docs:
-	docker run --rm -v $$(pwd)/docs:/data/docs -w /data php:8.5-cli bash -c "\
-		apt update && apt install -y wget git libonig5 zip unzip;\
+	docker run --rm -v $$(pwd)/docs:/data/docs -w /data php:cli bash -c "\
+		apt update && apt install -y wget git libonig5 libonig-dev zip unzip;\
 		docker-php-ext-install mbstring zip;\
 		wget -q -O - https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer;\
 		wget -q https://phpdoc.org/phpDocumentor.phar;\
@@ -41,9 +41,9 @@ test:
 	test "$(PHP)" && TEST_CONTAINER=php-$(PHP) || TEST_CONTAINER=php;\
 	DEPENDENT_CONTAINERS="$(filter-out apc flysystem memorystore sqlite, $(shell echo $(ADAPTER) | tr 'A-Z,' 'a-z '))";\
 	RELEVANT_CONTAINERS="$$TEST_CONTAINER $(filter-out apc flysystem memorystore sqlite, $(shell echo $(ADAPTER) | tr 'A-Z,' 'a-z '))";\
-	docker compose up --no-deps --wait -d $$DEPENDENT_CONTAINERS;\
+	test "$$DEPENDENT_CONTAINERS" && docker compose up --no-deps --wait -d $$DEPENDENT_CONTAINERS;\
 	GROUP_ARRAY=($$(echo "$(GROUP)" | tr "," "\n"));\
-	docker compose run --no-deps $$VOLUMES $$TEST_CONTAINER env XDEBUG_MODE=coverage vendor/bin/phpunit $${GROUP_ARRAY[@]/#/--group } --testsuite $(ADAPTER) --coverage-clover build/coverage-$(PHP)-$(ADAPTER).clover --configuration=phpunit.xml;\
+	COMPOSE_PROGRESS=plain docker compose run --no-deps $$VOLUMES $$TEST_CONTAINER env XDEBUG_MODE=coverage vendor/bin/phpunit $${GROUP_ARRAY[@]/#/--group } --testsuite $(ADAPTER) --coverage-clover build/coverage-$(PHP)-$(ADAPTER).clover --configuration=phpunit.xml;\
 	TEST_STATUS=$$?;\
 	docker compose stop -t0 $$RELEVANT_CONTAINERS;\
 	exit $$TEST_STATUS
@@ -51,6 +51,6 @@ test:
 format:
 	VOLUMES=""
 	for VOLUME in $$(echo "$(VOLUME_BINDS)" | tr "," "\n"); do VOLUMES="$$VOLUMES -v $$(pwd)/$$VOLUME:/var/www/$$VOLUME"; done;\
-	docker compose run --no-deps $$VOLUMES php sh -c "vendor/bin/php-cs-fixer fix"
+	COMPOSE_PROGRESS=plain docker compose run --no-deps $$VOLUMES php sh -c "vendor/bin/php-cs-fixer fix"
 
 .PHONY: docs

@@ -151,13 +151,11 @@ class MemoryStoreTest extends TestCase
         // verify that items of collection are gone entirely
         $object = new \ReflectionObject($cache);
         $property = $object->getProperty('items');
-        $property->setAccessible(true);
         $items = $property->getValue($cache);
         $this->assertEquals(['key1'], array_keys($items));
 
         // verify that size has been updated correctly
         $property = $object->getProperty('size');
-        $property->setAccessible(true);
         $size = $property->getValue($cache);
         $this->assertEquals(strlen(serialize('value1')), $size);
     }
@@ -181,13 +179,11 @@ class MemoryStoreTest extends TestCase
         // verify that items of parent & collection are gone entirely
         $object = new \ReflectionObject($cache);
         $property = $object->getProperty('items');
-        $property->setAccessible(true);
         $items = $property->getValue($cache);
         $this->assertEquals([], array_keys($items));
 
         // verify that size has been updated correctly
         $property = $object->getProperty('size');
-        $property->setAccessible(true);
         $size = $property->getValue($cache);
         $this->assertEquals(0, $size);
     }

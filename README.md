@@ -437,8 +437,8 @@ psr/simple-cache: instead of directly querying values from the cache, psr/cache
 basically operates on value objects (`Item`) to perform the changes, which then
 feed back to the cache (`Pool`.)
 
-It doesn't let you do too many operations. If `get`, `set`, `delete` (and their
-*multi counterparts) and `delete` is all you need, you're probably better off
+It doesn’t support too many operations, but if `get`, `set`, `delete` (and their
+`*Items` counterparts) are all you need, you're probably better off
 using this (or [psr/simple-cache, see below](#psrsimple-cache)) as this interface
 is also supported by other cache libraries.
 
@@ -469,8 +469,8 @@ A detailed list of the PSR-6 interface & its methods can be found in the
 (a PHP-FIG standard) is a second PHP-FIG cache standard. It's a driver model
 just like KeyValueStore, and it works very much in the same way.
 
-It doesn't let you do too many operations. If `get`, `set`, `delete` (and their
-*multi counterparts) and `delete` is all you need, you're probably better off
+It doesn’t support too many operations, but if `get`, `set`, `delete` (and their
+`*Multi` counterparts) are all you need, you're probably better off
 using this (or [psr/cache, see above](#psrcache)) as this interface is also
 supported by other cache libraries.
 
