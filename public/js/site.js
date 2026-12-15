@@ -332,7 +332,7 @@
 				"$client->addServer('localhost', 11211);\n" +
 				"// create Scrapbook cache object\n" +
 				"$cache = new \\MatthiasMullie\\Scrapbook\\Adapters\\Memcached($client);\n",
-			install: [ 'pecl install memcached' ]
+			install: [ 'pie install php-memcached/php-memcached' ]
 		},
 		redis: {
 			src: "// create \\Redis object pointing to your Redis server\n" +
@@ -340,7 +340,7 @@
 				"$client->connect('127.0.0.1');\n" +
 				"// create Scrapbook cache object\n" +
 				"$cache = new \\MatthiasMullie\\Scrapbook\\Adapters\\Redis($client);\n",
-			install: [ 'pecl install redis' ]
+			install: [ 'pie install phpredis/phpredis' ]
 		},
 		couchbase: {
 			src: "// create \\Couchbase\\Bucket object pointing to your Couchbase server\n" +
@@ -357,7 +357,7 @@
 		apc: {
 			src: "// create Scrapbook cache object\n" +
 				"$cache = new \\MatthiasMullie\\Scrapbook\\Adapters\\Apc();\n",
-			install: [ 'pecl install apcu' ]
+			install: [ 'pie install apcu/apcu' ]
 		},
 		mysql: {
 			src: "// create \\PDO object pointing to your MySQL server\n" +

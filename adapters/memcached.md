@@ -5,7 +5,7 @@ description: Memcached is an in-memory key-value store for small chunks of arbit
 weight: 0
 image: /public/adapters/memcached.jpg
 homepage: https://memcached.org
-install: [ 'pecl install memcached' ]
+install: [ 'pie install php-memcached/php-memcached' ]
 class: MatthiasMullie\Scrapbook\Adapters\Memcached
 ---
 
