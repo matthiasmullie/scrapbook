@@ -42,6 +42,12 @@ services:
       <<: *default-php-build
       args:
         version: 8.5-cli
+  php-8.6:
+    <<: *default-php
+    build:
+      <<: *default-php-build
+      args:
+        version: 8.6-cli
   couchbase:
     build:
       context: .
