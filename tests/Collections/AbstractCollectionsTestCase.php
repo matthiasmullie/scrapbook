@@ -29,40 +29,40 @@ abstract class AbstractCollectionsTestCase extends AbstractKeyValueStoreTestCase
     public function testCollectionGetParentKey(): void
     {
         $this->markTestSkipped(
-            'This test is invalid for collections derived from collections. ' .
-            "They don't keep nesting, there's only server/collection.",
+            'This test is invalid for collections derived from collections. '
+            . "They don't keep nesting, there's only server/collection.",
         );
     }
 
     public function testCollectionGetCollectionKey(): void
     {
         $this->markTestSkipped(
-            'This test is invalid for collections derived from collections. ' .
-            "They don't keep nesting, there's only server/collection.",
+            'This test is invalid for collections derived from collections. '
+            . "They don't keep nesting, there's only server/collection.",
         );
     }
 
     public function testCollectionSetSameKey(): void
     {
         $this->markTestSkipped(
-            'This test is invalid for collections derived from collections. ' .
-            "They don't keep nesting, there's only server/collection.",
+            'This test is invalid for collections derived from collections. '
+            . "They don't keep nesting, there's only server/collection.",
         );
     }
 
     public function testCollectionFlushParent(): void
     {
         $this->markTestSkipped(
-            'This test is invalid for collections derived from collections. ' .
-            "They don't keep nesting, there's only server/collection.",
+            'This test is invalid for collections derived from collections. '
+            . "They don't keep nesting, there's only server/collection.",
         );
     }
 
     public function testCollectionFlushCollection(): void
     {
         $this->markTestSkipped(
-            'This test is invalid for collections derived from collections. ' .
-            "They don't keep nesting, there's only server/collection.",
+            'This test is invalid for collections derived from collections. '
+            . "They don't keep nesting, there's only server/collection.",
         );
     }
 }

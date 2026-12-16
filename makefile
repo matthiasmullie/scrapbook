@@ -3,7 +3,7 @@ SHELL := /bin/bash
 PHP ?=
 ADAPTER ?= Apc,Couchbase,Flysystem,Memcached,MemoryStore,MySQL,PostgreSQL,Redis,SQLite
 GROUP ?= #adapter,buffered,collections,keyvaluestore,psr6,psr16,shard,transactional,stampede
-VOLUME_BINDS ?= src,tests,build,.php-cs-fixer.php,phpunit.xml
+VOLUME_BINDS ?= src,tests,build,.php-cs-fixer.php,composer.json,phpunit.xml
 
 install:
 	wget -q -O - https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
@@ -43,14 +43,14 @@ test:
 	RELEVANT_CONTAINERS="$$TEST_CONTAINER $(filter-out apc flysystem memorystore sqlite, $(shell echo $(ADAPTER) | tr 'A-Z,' 'a-z '))";\
 	test "$$DEPENDENT_CONTAINERS" && docker compose up --no-deps --wait -d $$DEPENDENT_CONTAINERS;\
 	GROUP_ARRAY=($$(echo "$(GROUP)" | tr "," "\n"));\
-	COMPOSE_PROGRESS=plain docker compose run --no-deps $$VOLUMES $$TEST_CONTAINER env XDEBUG_MODE=coverage vendor/bin/phpunit $${GROUP_ARRAY[@]/#/--group } --testsuite $(ADAPTER) --coverage-clover build/coverage-$(PHP)-$(ADAPTER).clover --configuration=phpunit.xml;\
+	COMPOSE_PROGRESS=plain docker compose run --no-deps --remove-orphans $$VOLUMES $$TEST_CONTAINER env XDEBUG_MODE=coverage vendor/bin/phpunit $${GROUP_ARRAY[@]/#/--group } --testsuite $(ADAPTER) --coverage-clover build/coverage-$(PHP)-$(ADAPTER).clover --configuration=phpunit.xml;\
 	TEST_STATUS=$$?;\
 	docker compose stop -t0 $$RELEVANT_CONTAINERS;\
 	exit $$TEST_STATUS
 
 format:
 	VOLUMES=""
-	for VOLUME in $$(echo "$(VOLUME_BINDS)" | tr "," "\n"); do VOLUMES="$$VOLUMES -v $$(pwd)/$$VOLUME:/var/www/$$VOLUME"; done;\
-	COMPOSE_PROGRESS=plain docker compose run --no-deps $$VOLUMES php sh -c "vendor/bin/php-cs-fixer fix"
+	for VOLUME in $$(echo "$(VOLUME_BINDS)" | tr "," "\n"); do VOLUMES="$$VOLUMES -v $$(pwd)/$$VOLUME:/app/$$VOLUME"; done;\
+	docker run --rm $$VOLUMES composer sh -c "composer install --ignore-platform-reqs && PHP_CS_FIXER_IGNORE_ENV=1 vendor/bin/php-cs-fixer fix"
 
 .PHONY: docs

@@ -410,7 +410,7 @@ class Couchbase implements KeyValueStore
             // a timestamp (whether int or DateTimeInterface) larger than
             // 1576800000 is not accepted; let's just go with -1, result
             // is the same: it's expired & should be evicted
-            return -1; // @todo this if statement should be useless; this case should be fine as DateTime
+            return -1; // note: this if statement should be useless; this case should be fine as DateTime
         }
 
         return (new \DateTime())->setTimestamp($expire);
