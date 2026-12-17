@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MatthiasMullie\Scrapbook\Tests\Scale;
+namespace MatthiasMullie\Scrapbook\Tests\Scale\StampedeProtector;
 
 use MatthiasMullie\Scrapbook\Scale\StampedeProtector;
 
@@ -11,7 +11,7 @@ use MatthiasMullie\Scrapbook\Scale\StampedeProtector;
  * amount of sleeps, so we can properly test if stampede protection actually
  * causes waiting the way we'd expect it.
  */
-class StampedeProtectorStub extends StampedeProtector
+class RequestCoalescingStub extends StampedeProtector\RequestCoalescing
 {
     /**
      * Amount of times sleep() was called.

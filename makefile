@@ -2,7 +2,7 @@ SHELL := /bin/bash
 # defaults for `make test`
 PHP ?=
 ADAPTER ?= Apc,Couchbase,Flysystem,Memcached,MemoryStore,MySQL,PostgreSQL,Redis,SQLite
-GROUP ?= #adapter,buffered,collections,keyvaluestore,psr6,psr16,shard,transactional,stampede
+GROUP ?= #adapter,buffered,collections,keyvaluestore,psr6,psr16,shard,transactional,stampede,request-coalescing,stale-while-revalidate
 VOLUME_BINDS ?= src,tests,build,.php-cs-fixer.php,composer.json,phpunit.xml
 
 install:
@@ -52,5 +52,9 @@ format:
 	VOLUMES=""
 	for VOLUME in $$(echo "$(VOLUME_BINDS)" | tr "," "\n"); do VOLUMES="$$VOLUMES -v $$(pwd)/$$VOLUME:/app/$$VOLUME"; done;\
 	docker run --rm $$VOLUMES composer sh -c "composer install --ignore-platform-reqs && PHP_CS_FIXER_IGNORE_ENV=1 vendor/bin/php-cs-fixer fix"
+
+composer_update:
+	echo '{}' > composer.lock;\
+	docker run --rm -v $$(pwd)/composer.json:/app/composer.json -v $$(pwd)/composer.lock:/app/composer.lock -v $$(pwd)/vendor:/app/vendor composer sh -c "composer update --ignore-platform-reqs"
 
 .PHONY: docs
