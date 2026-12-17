@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MatthiasMullie\Scrapbook\Tests\Adapters\Apc;
+
+use MatthiasMullie\Scrapbook\Tests\Scale\StampedeProtector\AbstractStaleWhileRevalidateTestCase;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('stampede')]
+class StampedeProtectorStaleWhileRevalidateTest extends AbstractStaleWhileRevalidateTestCase
+{
+    use AdapterProviderTrait;
+}

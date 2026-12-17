@@ -1,9 +1,16 @@
 # Changelog
 
 
-## [1.5.6] - 2026-12-15
+## [1.6.0] - 2026-12-18
+### Added
+- Implemented StampedeProtector\StaleWhileRevalidate
+
+### Changed
+- Renamed StampedeProtector to StampedeProtector\RequestCoalescing (old FQCN remains available, aliased)
+
 ### Fixed
 - Fixed PHP 8.5 deprecation of null as an array offset
+- Pass SLA forward to StampedeProtector\RequestCoalescing collections
 
 
 ## [1.5.5] - 2026-11-03
@@ -375,4 +382,4 @@
 [1.5.3]: https://github.com/matthiasmullie/scrapbook/compare/1.5.2...1.5.3
 [1.5.4]: https://github.com/matthiasmullie/scrapbook/compare/1.5.3...1.5.4
 [1.5.5]: https://github.com/matthiasmullie/scrapbook/compare/1.5.4...1.5.5
-[1.5.6]: https://github.com/matthiasmullie/scrapbook/compare/1.5.5...1.5.6
+[1.6.0]: https://github.com/matthiasmullie/scrapbook/compare/1.5.5...1.6.0

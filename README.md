@@ -282,7 +282,7 @@ BufferedStore will keep known values (items that you've already requested or
 written yourself) in memory. Every time you need that value in the same request,
 it'll just get it from memory instead of going out to the cache server.
 
-Just wrap the BufferedStore layer around your adapter (or other features):
+Just wrap the `BufferedStore` layer around your adapter (or other features):
 
 ```php
 // create buffered cache layer over our real cache
@@ -309,7 +309,7 @@ query for it. Should you rollback, or fail to commit (because data stored by
 another process caused your commit to fail), then you'll get the original value
 from cache instead of the one your intended to commit.
 
-Just wrap the TransactionalStore layer around your adapter (or other features):
+Just wrap the `TransactionalStore` layer around your adapter (or other features):
 
 ```php
 // create transactional cache layer over our real cache
@@ -352,17 +352,49 @@ In those cases, this huge amount of requests for data that is not in cache at
 that time causes that expensive operation to be executed a lot of times, all at
 once.
 
-StampedeProtector is designed counteract that. If a value can't be found in
-cache, a placeholder will be stored to indicate it was requested but didn't
-exist. Every follow-up request for a short period of time will find that
-indication and know another process is already generating that result, so those
-will just wait until it becomes available, instead of crippling the servers.
+There are multiple strategies that can be applied to handle that, each with
+their own benefits and flaws.
 
-Just wrap the StampedeProtector layer around your adapter (or other features):
+
+### Request coalescing
+
+Request coalescing is one such strategy. If a value can't be found in cache,
+a placeholder will be stored to indicate it was requested but didn't exist.
+Every follow-up request for a short period of time will find that indicator
+and know another process is already generating that result, so those will just
+wait until it becomes available, rather than crippling the servers.
+
+The drawback of this approach is the "waiting" part: all in-flight requests
+are delayed until the new result becomes available. While this is still more
+efficient compared to letting them all fight for resources to compute the
+same thing, it can still cause congestion on another level.
+
+Just wrap the `StampedeProtector\RequestCoalescing` layer around your adapter
+(or other features):
 
 ```php
-// create stampede protector layer over our real cache
-$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector($cache);
+// create RequestCoalescing layer over our real cache
+$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector\RequestCoalescing($cache);
+```
+
+
+### Stale-while-revalidate
+
+Stale-while-revalidate is an alternative stampede protection strategy, which
+tackles the main flaw with request coalescing. We'll still make sure only
+one process gets to repopulate the cache value, but rather than waiting
+around for that data to become available, all other processes will continue
+with the expired stale value.
+
+The drawback of this approach is the reliance on having a stale value; an
+empty cache remains prone to stampedes.
+
+Just wrap the `StampedeProtector\StaleWhileRevalidate` layer around your adapter
+(or other features):
+
+```php
+// create StaleWhileRevalidate layer over our real cache
+$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector\StaleWhileRevalidate($cache);
 ```
 
 
@@ -386,7 +418,7 @@ Data can even be sharded among different adapters: one server in the shard pool
 can be Redis while another can be Memcached. Not sure why you would want to do
 that, but you could!
 
-Just wrap the Shard layer around your adapter (or other features):
+Just wrap the `Shard` layer around your adapter (or other features):
 
 ```php
 // boilerplate code example with Redis, but any

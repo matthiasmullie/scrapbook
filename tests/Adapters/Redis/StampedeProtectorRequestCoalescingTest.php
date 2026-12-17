@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace MatthiasMullie\Scrapbook\Tests\Adapters\Redis;
 
-use MatthiasMullie\Scrapbook\Tests\Scale\AbstractStampedeProtectorTestCase;
+use MatthiasMullie\Scrapbook\Tests\Scale\StampedeProtector\AbstractRequestCoalescingTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('stampede')]
-class StampedeProtectorTest extends AbstractStampedeProtectorTestCase
+class StampedeProtectorRequestCoalescingTest extends AbstractRequestCoalescingTestCase
 {
     use AdapterProviderTrait;
 }

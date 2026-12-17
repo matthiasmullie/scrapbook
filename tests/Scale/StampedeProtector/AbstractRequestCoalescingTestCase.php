@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MatthiasMullie\Scrapbook\Tests\Scale;
+namespace MatthiasMullie\Scrapbook\Tests\Scale\StampedeProtector;
 
 use MatthiasMullie\Scrapbook\Adapters\Apc;
 use MatthiasMullie\Scrapbook\Adapters\Couchbase;
@@ -13,7 +13,7 @@ use MatthiasMullie\Scrapbook\Adapters\SQL;
 use MatthiasMullie\Scrapbook\KeyValueStore;
 use MatthiasMullie\Scrapbook\Tests\AbstractKeyValueStoreTestCase;
 
-abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTestCase
+abstract class AbstractRequestCoalescingTestCase extends AbstractKeyValueStoreTestCase
 {
     /**
      * Time (in milliseconds) to protect against stampede.
@@ -24,7 +24,7 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
 
     public function getTestKeyValueStore(KeyValueStore $keyValueStore): KeyValueStore
     {
-        return new StampedeProtectorStub($keyValueStore, static::SLA);
+        return new RequestCoalescingStub($keyValueStore, static::SLA);
     }
 
     public function testStampedeGetExisting(): void
@@ -37,7 +37,7 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
          */
         $this->assertEquals('value', $this->testKeyValueStore->get('key'));
         $this->assertEquals(0, $this->testKeyValueStore->count);
-        $this->assertFalse($this->adapterKeyValueStore->get('key.stampede'));
+        $this->assertFalse($this->adapterKeyValueStore->get('key.stampede-coalescing'));
     }
 
     public function testStampedeGetNonExisting(): void
@@ -48,7 +48,7 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
          */
         $this->assertFalse($this->testKeyValueStore->get('key'));
         $this->assertEquals(0, $this->testKeyValueStore->count);
-        $this->assertEquals('', $this->adapterKeyValueStore->get('key.stampede'));
+        $this->assertEquals('', $this->adapterKeyValueStore->get('key.stampede-coalescing'));
     }
 
     public function testStampedeGetStampede(): void
@@ -81,8 +81,8 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
              * start testing stampede protection until the other thread has done
              * the first request though, so let's wait a bit...
              */
-            while ($this->adapterKeyValueStore->getMulti(['key', 'key.stampede']) === []) {
-                usleep(10);
+            while ($this->adapterKeyValueStore->getMulti(['key', 'key.stampede-coalescing']) === []) {
+                usleep(1000);
             }
 
             // verify that we WERE able to fetch the value, but had to wait for
@@ -109,7 +109,7 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
         $this->assertEquals(0, $this->testKeyValueStore->count);
         $this->assertEquals(
             [],
-            $this->adapterKeyValueStore->getMulti(['key.stampede', 'key2.stampede']),
+            $this->adapterKeyValueStore->getMulti(['key.stampede-coalescing', 'key2.stampede-coalescing']),
         );
     }
 
@@ -125,8 +125,8 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
         );
         $this->assertEquals(0, $this->testKeyValueStore->count);
         $this->assertEquals(
-            ['key.stampede' => '', 'key2.stampede' => ''],
-            $this->adapterKeyValueStore->getMulti(['key.stampede', 'key2.stampede']),
+            ['key.stampede-coalescing' => '', 'key2.stampede-coalescing' => ''],
+            $this->adapterKeyValueStore->getMulti(['key.stampede-coalescing', 'key2.stampede-coalescing']),
         );
     }
 
@@ -144,8 +144,8 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
         );
         $this->assertEquals(0, $this->testKeyValueStore->count);
         $this->assertEquals(
-            ['key2.stampede' => ''],
-            $this->adapterKeyValueStore->getMulti(['key.stampede', 'key2.stampede']),
+            ['key2.stampede-coalescing' => ''],
+            $this->adapterKeyValueStore->getMulti(['key.stampede-coalescing', 'key2.stampede-coalescing']),
         );
     }
 
@@ -181,8 +181,8 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
              * start testing stampede protection until the other thread has done
              * the first request though, so let's wait a bit...
              */
-            while ($this->adapterKeyValueStore->getMulti(['key', 'key.stampede']) === []) {
-                usleep(10);
+            while ($this->adapterKeyValueStore->getMulti(['key', 'key.stampede-coalescing']) === []) {
+                usleep(1000);
             }
 
             // verify that we WERE able to fetch the value, but had to wait for
@@ -200,7 +200,7 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
     public function testStampedeGetExistingAndProtected(): void
     {
         $this->adapterKeyValueStore->set('key', 'value');
-        $this->adapterKeyValueStore->set('key.stampede', '');
+        $this->adapterKeyValueStore->set('key.stampede-coalescing', '');
 
         $this->adapterKeyValueStore->getMulti(['key']);
 
@@ -210,9 +210,9 @@ abstract class AbstractStampedeProtectorTestCase extends AbstractKeyValueStoreTe
     }
 
     /**
-     * Forking the parent is process is the only way to accurately test
-     * concurrent requests. However, forking comes with its own set of problems,
-     * so we may not want to do it in a bunch of cases.
+     * Forking the parent process is the only way to accurately test concurrent
+     * requests. However, forking comes with its own set of problems, so we may
+     * not want to do it in a bunch of cases.
      */
     protected function isForkable(): bool
     {
