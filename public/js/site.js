@@ -438,9 +438,14 @@
 			end: "// now commit all write operations\n" +
 				"$cache->commit();\n"
 		},
-		stampede: {
-			begin: "// create stampede protector layer over our real cache\n" +
-				"$cache = new \\MatthiasMullie\\Scrapbook\\Scale\\StampedeProtector($cache);\n",
+		stalewhilerevalidate: {
+			begin: "// create stale-while-revalidate stampede protection layer over our real cache\n" +
+				"$cache = new \\MatthiasMullie\\Scrapbook\\Scale\\StampedeProtector\\StaleWhileRevalidate($cache);\n",
+			end: ''
+		},
+		requestcoalescing: {
+			begin: "// create request coalescing stampede protection layer over our real cache\n" +
+				"$cache = new \\MatthiasMullie\\Scrapbook\\Scale\\StampedeProtector\\RequestCoalescing($cache);\n",
 			end: ''
 		},
 		shard: {

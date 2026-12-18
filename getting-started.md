@@ -80,7 +80,7 @@ can stack as many as you like, in any order, on top of any adapter:
 $cache = new \MatthiasMullie\Scrapbook\Buffered\BufferedStore($cache);
 
 // prevent a stampede of processes all regenerating the same expired value
-$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector($cache);
+$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector\RequestCoalescing($cache);
 ```
 
 Have a look at [all features]({{ site.baseurl }}/extras/): there's also

@@ -15,7 +15,7 @@ weight: 3
 
 {% highlight php %}
 $cache = new \MatthiasMullie\Scrapbook\Adapters\Redis($client);
-$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector($cache);
+$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector\RequestCoalescing($cache);
 $cache = new \MatthiasMullie\Scrapbook\Buffered\TransactionalStore($cache);
 {% endhighlight %}
 
