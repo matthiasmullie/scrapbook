@@ -9,6 +9,10 @@
 
 Documentation & guides: https://www.scrapbook.cash
 
+Scrapbook gives you one simple, familiar interface for Memcached, Redis, APCu, SQL databases, the filesystem and more. Write your caching code once, switch backends whenever you like, and stack on extras like transactions or stampede protection.
+
+Getting started: https://www.scrapbook.cash/getting-started/
+
 
 # Table of contents
 
@@ -39,49 +43,108 @@ Documentation & guides: https://www.scrapbook.cash
 
 # Installation & usage
 
+
+## Install
+
 Simply add a dependency on `matthiasmullie/scrapbook` to your `composer.json` file
 if you use [Composer](https://getcomposer.org/) to manage the dependencies of
 your project:
+
+Scrapbook is available on [Packagist](https://packagist.org/packages/matthiasmullie/scrapbook)
+and requires PHP 8.0 or newer.
 
 ```sh
 composer require matthiasmullie/scrapbook
 ```
 
-The exact bootstrapping will depend on which adapter, features and interface
-you will want to use, all of which are detailed below.
 
-This library is built in layers that are all
-[KeyValueStore](https://docs.scrapbook.cash/master/class-MatthiasMullie.Scrapbook.KeyValueStore.html)
+## Pick a backend
+
+Create an adapter for the cache backend you want to use. Most adapters wrap a
+client object that you configure exactly like you normally would. Here’s Redis:
+
+```php
+$client = new \Redis();
+$client->connect('127.0.0.1');
+
+$cache = new \MatthiasMullie\Scrapbook\Adapters\Redis($client);
+```
+
+No cache server at hand? `MemoryStore` needs no setup at all, which makes it
+perfect for trying things out, or for your test suite:
+
+```php
+$cache = new \MatthiasMullie\Scrapbook\Adapters\MemoryStore();
+```
+
+There are adapters for [Memcached](#memcached), [Redis](#redis), [Couchbase](#couchbase),
+[APCu](#apcu), [MySQL](#mysql), [SQLite](#sqlite), [PostgreSQL](#postgresql),
+[the filesystem](#filesystem) and [PHP memory](#memory).
+They all behave exactly the same, so you can swap one for another at any time.
+
+
+## Use it
+
+```php
+// store a value, for 1 hour
+$cache->set('greeting', 'hello world', 3600);
+
+// fetch it again
+$cache->get('greeting'); // 'hello world'
+
+// only store if the key doesn't exist yet
+$cache->add('greeting', 'hi'); // false: already exists
+
+// counters: start at 1, then add 1
+$cache->increment('visitors', 1, 1); // 1
+$cache->increment('visitors'); // 2
+
+// clean up
+$cache->delete('greeting');
+```
+
+That’s it! The [KeyValueStore](#keyvaluestore) interface has a few more tricks
+up its sleeve, like `getMulti`, `cas` and `getCollection`.
+
+
+## Add some superpowers (optional)
+
+Features wrap around your cache, and are themselves a cache.
+That means you can stack as many as you like, in any order, on top of any
+adapter:
+
+```php
+// avoid repeatedly fetching the same value within a request
+$cache = new \MatthiasMullie\Scrapbook\Buffered\BufferedStore($cache);
+
+// prevent a stampede of processes all regenerating the same expired value
+$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector($cache);
+```
+
+Have a look at [all features](#features): there’s also
+[transactions](#transactions) and [sharding](#sharding).
+
+
+## Prefer a standard interface? (optional)
+
+If your framework or other libraries expect a [PSR-16](#psrsimple-cache) or [PSR-6](#psrcache) cache,
+just wrap your cache one last time:
+
+```php
+$simplecache = new \MatthiasMullie\Scrapbook\Psr16\SimpleCache($cache);
+$pool = new \MatthiasMullie\Scrapbook\Psr6\Pool($cache);
+```
+
+This library is built in layers that are all [KeyValueStore](#keyvaluestore)
 implementations that you can wrap inside one another if you want to add more
 features.
 
-Here's a simple example: a Memcached-backed psr/cache with stampede protection.
+Not sure what you need?
 
-```php
-// create \Memcached object pointing to your Memcached server
-$client = new \Memcached();
-$client->addServer('localhost', 11211);
-// create Scrapbook KeyValueStore object
-$cache = new \MatthiasMullie\Scrapbook\Adapters\Memcached($client);
+The exact bootstrapping will depend on which adapter, features and interface
+you will want to use, all of which are detailed below.
 
-// create stampede protector layer over our real cache
-$cache = new \MatthiasMullie\Scrapbook\Scale\StampedeProtector($cache);
-
-// create Pool (psr/cache) object from cache engine
-$pool = new \MatthiasMullie\Scrapbook\Psr6\Pool($cache);
-
-// get item from Pool
-$item = $pool->getItem('key');
-
-// get item value
-$value = $item->get();
-
-// ... or change the value & store it to cache
-$item->set('updated-value');
-$pool->save($item);
-```
-
-Just take a look at this "[build your cache](https://www.scrapbook.cash/)"
+Just take a look at this "[build your cache](https://www.scrapbook.cash/#builder)"
 section to generate the exact configuration you'd like to use (adapter,
 interface, features) and some example code.
 
