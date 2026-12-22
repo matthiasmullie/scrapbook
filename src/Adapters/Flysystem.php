@@ -97,7 +97,7 @@ class Flysystem implements KeyValueStore
             return !$this->exists($key) || $this->delete($key);
         }
 
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
         $data = $this->wrap($value, $expire);
         try {
             if ($this->version === 1) {
@@ -142,7 +142,7 @@ class Flysystem implements KeyValueStore
             return false;
         }
 
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
 
         try {
             $this->filesystem->delete($path);
@@ -183,7 +183,7 @@ class Flysystem implements KeyValueStore
             return false;
         }
 
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
         $data = $this->wrap($value, $expire);
 
         try {
@@ -215,7 +215,7 @@ class Flysystem implements KeyValueStore
             return false;
         }
 
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
         $data = $this->wrap($value, $expire);
 
         try {
@@ -252,7 +252,7 @@ class Flysystem implements KeyValueStore
             return false;
         }
 
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
         $data = $this->wrap($value, $expire);
 
         try {
@@ -307,7 +307,7 @@ class Flysystem implements KeyValueStore
             return false;
         }
 
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
         $data = $this->wrap($value, $expire);
 
         try {
@@ -418,7 +418,7 @@ class Flysystem implements KeyValueStore
         $expire = $data[0];
         if ($expire !== 0 && $expire < time()) {
             // expired, don't keep it around
-            $path = $this->path($key);
+            $path = $this->keyPath($key);
             $this->filesystem->delete($path);
 
             return false;
@@ -434,7 +434,7 @@ class Flysystem implements KeyValueStore
      */
     protected function lock(string $key): bool
     {
-        $path = md5($key) . '.lock';
+        $path = $this->lockPath($key);
 
         for ($i = 0; $i < 25; ++$i) {
             try {
@@ -458,7 +458,7 @@ class Flysystem implements KeyValueStore
      */
     protected function unlock(string $key): bool
     {
-        $path = md5($key) . '.lock';
+        $path = $this->lockPath($key);
         try {
             $this->filesystem->delete($path);
         } catch (FileNotFoundException $e) {
@@ -511,7 +511,7 @@ class Flysystem implements KeyValueStore
      */
     protected function read(string $key): array|false
     {
-        $path = $this->path($key);
+        $path = $this->keyPath($key);
         try {
             $data = $this->filesystem->read($path);
         } catch (FileNotFoundException $e) {
@@ -534,13 +534,27 @@ class Flysystem implements KeyValueStore
         }
 
         $data = explode("\n", $data, 2);
+
+        if (count($data) < 2) {
+            usleep(200);
+
+            // just some more edge case timing checking; malformed data
+            // means it's still being written
+            return $this->read($key);
+        }
+
         $data[0] = (int) $data[0];
 
         return $data;
     }
 
-    protected function path(string $key): string
+    protected function keyPath(string $key): string
     {
         return md5($key) . '.cache';
+    }
+
+    protected function lockPath(string $key): string
+    {
+        return md5($key) . '.lock';
     }
 }

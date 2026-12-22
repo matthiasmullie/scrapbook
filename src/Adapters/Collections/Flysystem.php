@@ -54,8 +54,8 @@ class Flysystem extends Adapter
         return true;
     }
 
-    protected function path(string $key): string
+    protected function keyPath(string $key): string
     {
-        return $this->collection . '/' . parent::path($key);
+        return $this->collection . '/' . parent::keyPath($key);
     }
 }
