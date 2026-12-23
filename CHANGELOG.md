@@ -15,6 +15,8 @@
 - Fixed read timing/race condition edge cases within Flysystem adapter
 - Fixed stuck locks when `cas`'ing expired data in APCu
 - Fixed timed-to-forever expiration changes in APCu
+- Fixed double-conversion of APCu TTL in `replace`, `increment`, `decrement` and `touch`
+
 
 ## [1.5.5] - 2026-11-03
 ### Fixed

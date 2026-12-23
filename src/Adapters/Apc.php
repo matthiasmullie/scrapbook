@@ -237,7 +237,7 @@ class Apc implements KeyValueStore
         }
 
         // no need for locking - cas will do that
-        return $this->cas($token, $key, $value, $ttl);
+        return $this->cas($token, $key, $value, $expire);
     }
 
     public function cas(mixed $token, string $key, mixed $value, int $expire = 0): bool
@@ -339,7 +339,7 @@ class Apc implements KeyValueStore
         $value = $current['value'];
         $token = serialize($value);
 
-        return $this->cas($token, $key, $value, $ttl);
+        return $this->cas($token, $key, $value, $expire);
     }
 
     public function flush(): bool
@@ -380,7 +380,7 @@ class Apc implements KeyValueStore
             }
 
             // no need for locking - set will do that
-            $success = $this->add($key, $initial, $ttl);
+            $success = $this->add($key, $initial, $expire);
 
             return $success ? $initial : false;
         }
@@ -401,7 +401,7 @@ class Apc implements KeyValueStore
         }
 
         // no need for locking - cas will do that
-        $success = $this->cas($token, $key, $value, $ttl);
+        $success = $this->cas($token, $key, $value, $expire);
 
         return $success ? $value : false;
     }
