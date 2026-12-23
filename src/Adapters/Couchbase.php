@@ -401,8 +401,6 @@ class Couchbase implements KeyValueStore
     {
         // relative time in seconds, <30 days
         if ($expire < 30 * 24 * 60 * 60) {
-            flush();
-
             return $expire;
         }
 

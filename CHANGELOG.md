@@ -22,6 +22,7 @@
 - Fixed MemoryStore shorthand byte interpretation to more accurately determine the cache size limit
 - Fixed error when flushing a MemoryStore collection holding numeric keys
 - Fixed similar collection prefix flushes in MemoryStore
+- Removed stray output buffer `flush` in Couchbase <30d expiration path
 
 
 ## [1.5.5] - 2026-11-03
