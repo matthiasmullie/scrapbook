@@ -314,7 +314,7 @@ class MemoryStore implements KeyValueStore
         if (is_numeric($shorthand)) {
             // make sure that when float(1.234E17) is passed in, it doesn't get
             // cast to string('1.234E17'), then to int(1)
-            return (int)$shorthand;
+            return (int) $shorthand;
         }
 
         $units = ['K' => 1024, 'M' => 1024 ** 2, 'G' => 1024 ** 3];

@@ -19,7 +19,8 @@
 - Fixed APCu's `getMulti` reporting numeric key missed as `false`
 - Fixed similar collection prefix flushes in `APCu` (note: for collection names containing `:` or `\`, this will result in a new empty one)
 - Fixed numeric keys misses (or inaccurate data from other) in MemoryStore after eviction
-- Fixed MemoryStore shorthand byte interpretation
+- Fixed MemoryStore shorthand byte interpretation to more accurately determine the cache size limit
+- Fixed error when flushing a MemoryStore collection holding numeric keys
 
 
 ## [1.5.5] - 2026-11-03

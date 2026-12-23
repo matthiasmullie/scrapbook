@@ -30,7 +30,7 @@ class MemoryStore extends PrefixKeys
     public function flush(): bool
     {
         foreach ($this->cache->items as $key => $value) {
-            if (str_starts_with($key, $this->prefix)) {
+            if (str_starts_with((string) $key, $this->prefix)) {
                 $this->cache->delete($key);
             }
         }
