@@ -22,7 +22,15 @@ class SQL extends PrefixKeys
 
     public function __construct(Adapter $cache, \PDO $client, string $table, string $name)
     {
-        parent::__construct($cache, 'collection:' . $name . ':');
+        // Note: escaping $name to prevent collection conflicts (e.g.
+        // collection "a" (prefix "collection:a:") could otherwise
+        // also end up flushing collection "a:b" (prefix "collection:a:b:")
+        $escaped = str_replace(
+            ['\\', ':'],
+            ['\\\\', '\\:'],
+            $name,
+        );
+        parent::__construct($cache, 'collection:' . $escaped . ':');
         $this->client = $client;
         $this->table = $table;
     }
@@ -32,11 +40,13 @@ class SQL extends PrefixKeys
         // deleting key with a prefixed LIKE should be fast, they're indexed
         $statement = $this->client->prepare(
             "DELETE FROM $this->table
-            WHERE k LIKE :key",
+            WHERE k LIKE :key ESCAPE '!'",
         );
 
         return $statement->execute([
-            ':key' => $this->prefix . '%',
+            // escape LIKE wildcards in the prefix; '!' is the escape character
+            // (escape '!' itself first)
+            ':key' => str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $this->prefix) . '%',
         ]);
     }
 }

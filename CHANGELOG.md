@@ -18,6 +18,8 @@
 - Fixed double-conversion of APCu TTL in `replace`, `increment`, `decrement` and `touch`
 - Fixed APCu's `getMulti` reporting numeric key missed as `false`
 - Fixed similar collection prefix flushes in APCu, Memcached, Couchbase & MemoryStore (note: for collection names containing `:` or `\`, this will result in a new empty one)
+- Fixed similar collection prefix flushes in MySQL, PostgreSQL & SQLire (note: for collection names containing `:`, `\`, `!`, `%` or `_` this will result in a new empty one)
+- Fixed similar collection prefix flushes in MemoryStore
 - Fixed numeric keys misses (or inaccurate data from other) in MemoryStore after eviction
 - Fixed MemoryStore shorthand byte interpretation to more accurately determine the cache size limit
 - Fixed error when flushing a MemoryStore collection holding numeric keys
