@@ -24,7 +24,15 @@ class MemoryStore extends PrefixKeys
 
     public function __construct(Adapter $cache, string $name)
     {
-        parent::__construct($cache, $name . ':');
+        // Note: escaping $name to prevent collection conflicts (e.g.
+        // collection "a" (prefix "a:") could otherwise also end up
+        // flushing collection "a:b" (prefix "a:b:")
+        $escaped = str_replace(
+            ['\\', ':'],
+            ['\\\\', '\\:'],
+            $name,
+        );
+        parent::__construct($cache, $escaped . ':');
     }
 
     public function flush(): bool
