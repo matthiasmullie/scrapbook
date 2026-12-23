@@ -480,6 +480,7 @@ class Redis implements KeyValueStore
                 $this->client->getHost(),
                 $this->client->getPort(),
                 $this->client->getTimeout(),
+                $this->client->getPersistentID() . ':db' . $name,
             );
         } else {
             $client->connect(

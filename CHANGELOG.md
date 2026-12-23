@@ -25,6 +25,7 @@
 - Guard against unserialization (and potential object injection) of seralizable string values in Couchbase
 - Fixed collection name collisions in Memcached & Couchbase
 - Fixed add/replace existence check on old Redis versions workaround
+- Ensured Redis collections don't share same persistent connection socket
 
 
 ## [1.5.5] - 2026-11-03
