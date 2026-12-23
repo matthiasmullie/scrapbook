@@ -294,7 +294,9 @@ class MemoryStore implements KeyValueStore
     protected function evict(): void
     {
         while ($this->size > $this->limit && !empty($this->items)) {
-            $item = array_shift($this->items);
+            $evictKey = array_key_first($this->items);
+            $item = $this->items[$evictKey];
+            unset($this->items[$evictKey]);
             $this->size -= strlen($item[0]);
         }
     }
