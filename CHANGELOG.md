@@ -1,38 +1,39 @@
 # Changelog
 
 
-## [1.6.0] - 2026-12-18
+## [1.6.0] - 2026-12-24
 ### Added
 - Implemented StampedeProtector\StaleWhileRevalidate
 
 ### Changed
 - Renamed StampedeProtector to StampedeProtector\RequestCoalescing (old FQCN remains available, aliased)
 - Removed superfluous I/O in Flysystem
+- Stopped forcing \PDO::ERRMODE_SILENT on SQL backends
 
 ### Fixed
 - Fixed PHP 8.5 deprecation of null as an array offset
-- Pass SLA forward to StampedeProtector\RequestCoalescing collections
+- Passed SLA forward to StampedeProtector\RequestCoalescing collections
 - Fixed read timing/race condition edge cases within Flysystem adapter
 - Fixed stuck locks when `cas`'ing expired data in APCu
 - Fixed timed-to-forever expiration changes in APCu
 - Fixed double-conversion of APCu TTL in `replace`, `increment`, `decrement` and `touch`
 - Fixed APCu's `getMulti` reporting numeric key missed as `false`
-- Fixed similar collection prefix flushes in APCu, Memcached, Couchbase & MemoryStore (note: for collection names containing `:` or `\`, this will result in a new empty one)
-- Fixed similar collection prefix flushes in MySQL, PostgreSQL & SQLire (note: for collection names containing `:`, `\`, `!`, `%` or `_` this will result in a new empty one)
-- Fixed similar collection prefix flushes in MemoryStore
+- Fixed similar collection prefix flushes in APCu, Memcached, Couchbase, MySQL, PostgreSQL & SQLite & MemoryStore (note: for collection names containing `:` or `\`, this will result in a new empty one)
 - Fixed numeric keys misses (or inaccurate data from other) in MemoryStore after eviction
 - Fixed MemoryStore shorthand byte interpretation to more accurately determine the cache size limit
 - Fixed error when flushing a MemoryStore collection holding numeric keys
 - Removed stray output buffer `flush` in Couchbase <30d expiration path
-- Guard against unserialization (and potential object injection) of seralizable string values in Couchbase
+- Guarded against unserialization (and potential object injection) of seralizable string values in Couchbase
 - Fixed collection name collisions in Memcached & Couchbase
 - Fixed add/replace existence check on old Redis versions workaround
 - Ensured Redis collections don't share same persistent connection socket
-- Carry Redis client prefix option over to collections client
+- Carried Redis client prefix option over to collections client
 - Tighter check for invalid Redis collection names
-- Ensure SQL increments don't overwrite (and lose now-unnecessary transaction)
+- Ensured SQL increments don't overwrite (and lose now-unnecessary transaction)
 - Fixed PostgreSQL bytea param bind params
-- Check PostgreSQL version upfront in order to not rely on failed query first
+- Checked PostgreSQL version upfront in order to not rely on failed query first
+- SQLite gets indexes
+- PostgreSQL gets a unique index per table
 
 
 ## [1.5.5] - 2026-11-03

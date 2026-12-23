@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MatthiasMullie\Scrapbook\Adapters;
 
+use MatthiasMullie\Scrapbook\Adapters\Utils\SilentPreparedStatement;
+
 /**
  * SQLite adapter. Basically just a wrapper over \PDO, but in an exchangeable
  * (KeyValueStore) interface.
@@ -26,22 +28,21 @@ class SQLite extends MySQL
 
         // SQLite < 3.7.11 doesn't support multi-insert/replace!
 
-        $statement = $this->client->prepare(
-            "REPLACE INTO $this->table (k, v, e)
-            VALUES (:key, :value, :expire)",
-        );
-
         $success = [];
         foreach ($items as $key => $value) {
             $value = $this->serialize($value);
 
-            $statement->execute([
-                ':key' => $key,
-                ':value' => $value,
-                ':expire' => $expire,
-            ]);
+            $statement = new SilentPreparedStatement(
+                $this->client,
+                "REPLACE INTO $this->table (k, v, e)
+                VALUES (:key, :value, :expire)",
+            );
+            $statement->bindValue(':key', $key);
+            $statement->bindValue(':value', $value, static::BIND_VALUE_TYPE);
+            $statement->bindValue(':expire', $expire);
+            $statement->execute();
 
-            $success[$key] = (bool) $statement->rowCount();
+            $success[$key] = $statement->rowCount() > 0;
         }
 
         return $success;
@@ -55,34 +56,45 @@ class SQLite extends MySQL
         $this->clearExpired();
 
         // SQLite-specific way to ignore insert-on-duplicate errors
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "INSERT OR IGNORE INTO $this->table (k, v, e)
             VALUES (:key, :value, :expire)",
         );
-
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':expire' => $expire,
-        ]);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $value, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':expire', $expire);
+        $statement->execute();
 
         return $statement->rowCount() === 1;
     }
 
     public function flush(): bool
     {
-        return $this->client->exec("DELETE FROM $this->table") !== false;
+        $statement = new SilentPreparedStatement(
+            $this->client,
+            "DELETE FROM $this->table",
+        );
+
+        return $statement->execute();
     }
 
     protected function init(): void
     {
-        $this->client->exec(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "CREATE TABLE IF NOT EXISTS $this->table (
                 k VARCHAR(255) NOT NULL PRIMARY KEY,
                 v BLOB,
-                e TIMESTAMP NULL DEFAULT NULL,
-                KEY e
+                e TIMESTAMP NULL DEFAULT NULL
             )",
         );
+        $statement->execute();
+
+        $statement = new SilentPreparedStatement(
+            $this->client,
+            'CREATE INDEX IF NOT EXISTS ' . str_replace('.', '_', $this->table) . "_e_index ON {$this->table} (e)",
+        );
+        $statement->execute();
     }
 }

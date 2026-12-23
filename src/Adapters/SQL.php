@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MatthiasMullie\Scrapbook\Adapters;
 
 use MatthiasMullie\Scrapbook\Adapters\Collections\SQL as Collection;
+use MatthiasMullie\Scrapbook\Adapters\Utils\SilentPreparedStatement;
 use MatthiasMullie\Scrapbook\KeyValueStore;
 
 /**
@@ -36,10 +37,6 @@ abstract class SQL implements KeyValueStore
         $this->client = $client;
         $this->table = $table;
 
-        // don't throw exceptions - it's ok to fail, as long as the return value
-        // reflects that!
-        $this->client->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
-
         // make sure the database exists (or just "fail" silently)
         $this->init();
 
@@ -49,17 +46,16 @@ abstract class SQL implements KeyValueStore
 
     public function get(string $key, mixed &$token = null): mixed
     {
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "SELECT v
             FROM $this->table
             WHERE k = :key AND (e IS NULL OR e > :expire)",
         );
-        $statement->execute([
-            ':key' => $key,
-            ':expire' => date('Y-m-d H:i:s'), // right now!
-        ]);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':expire', date('Y-m-d H:i:s')); // right now!
 
-        $result = $statement->fetch(\PDO::FETCH_ASSOC);
+        $result = $statement->execute() ? $statement->fetch(\PDO::FETCH_ASSOC) : false;
 
         if (!isset($result['v'])) {
             $token = null;
@@ -85,14 +81,17 @@ abstract class SQL implements KeyValueStore
             $quoted[] = $this->client->quote($key);
         }
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "SELECT k, v
             FROM $this->table
             WHERE
                 k IN (" . implode(',', $quoted) . ') AND
                 (e IS NULL OR e > :expire)',
         );
-        $statement->execute([':expire' => date('Y-m-d H:i:s')]);
+        $statement->bindValue(':expire', date('Y-m-d H:i:s')); // right now!
+        $statement->execute();
+
         $values = $statement->fetchAll(\PDO::FETCH_ASSOC);
 
         $result = [];
@@ -138,12 +137,13 @@ abstract class SQL implements KeyValueStore
 
     public function delete(string $key): bool
     {
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "DELETE FROM $this->table
             WHERE k = :key",
         );
-
-        $statement->execute([':key' => $key]);
+        $statement->bindValue(':key', $key);
+        $statement->execute();
 
         return $statement->rowCount() === 1;
     }
@@ -163,10 +163,12 @@ abstract class SQL implements KeyValueStore
             $quoted[] = $this->client->quote($key);
         }
 
-        $statement = $this->client->query(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "DELETE FROM $this->table
             WHERE k IN (" . implode(',', $quoted) . ')',
         );
+        $statement->execute();
 
         /*
          * In case of connection problems, we may not have been able to delete
@@ -191,14 +193,14 @@ abstract class SQL implements KeyValueStore
 
         $this->clearExpired();
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "INSERT INTO $this->table (k, v, e)
             VALUES (:key, :value, :expire)",
         );
-
-        $statement->bindParam(':key', $key);
-        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
-        $statement->bindParam(':expire', $expiration);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $serialized, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':expire', $expiration);
         $statement->execute();
 
         return $statement->rowCount() === 1;
@@ -211,15 +213,15 @@ abstract class SQL implements KeyValueStore
 
         $this->clearExpired();
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "UPDATE $this->table
             SET v = :value, e = :expire
             WHERE k = :key",
         );
-
-        $statement->bindParam(':key', $key);
-        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
-        $statement->bindParam(':expire', $expiration);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $serialized, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':expire', $expiration);
         $statement->execute();
 
         if ($statement->rowCount() === 1) {
@@ -229,13 +231,14 @@ abstract class SQL implements KeyValueStore
         // if the value we've just replaced was the same as the replacement, as
         // well as the same expiration time, rowCount will have been 0, but the
         // operation was still a success
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "SELECT e
             FROM $this->table
             WHERE k = :key AND v = :value",
         );
-        $statement->bindParam(':key', $key);
-        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $serialized, static::BIND_VALUE_TYPE);
         $statement->execute();
 
         return $statement->fetchColumn(0) === $expiration;
@@ -249,16 +252,16 @@ abstract class SQL implements KeyValueStore
 
         $this->clearExpired();
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "UPDATE $this->table
             SET v = :value, e = :expire
             WHERE k = :key AND v = :token",
         );
-
-        $statement->bindParam(':key', $key);
-        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
-        $statement->bindParam(':expire', $expiration);
-        $statement->bindParam(':token', $token, static::BIND_VALUE_TYPE, strlen($token));
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $serialized, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':expire', $expiration);
+        $statement->bindValue(':token', $token, static::BIND_VALUE_TYPE);
         $statement->execute();
 
         if ($statement->rowCount() === 1) {
@@ -268,14 +271,15 @@ abstract class SQL implements KeyValueStore
         // if the value we've just cas'ed was the same as the replacement, as
         // well as the same expiration time, rowCount will have been 0, but the
         // operation was still a success
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "SELECT e
             FROM $this->table
             WHERE k = :key AND v = :value AND v = :token",
         );
-        $statement->bindParam(':key', $key);
-        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
-        $statement->bindParam(':token', $token, static::BIND_VALUE_TYPE, strlen($token));
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $serialized, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':token', $token, static::BIND_VALUE_TYPE);
         $statement->execute();
 
         return $statement->fetchColumn(0) === $expiration;
@@ -305,16 +309,15 @@ abstract class SQL implements KeyValueStore
 
         $this->clearExpired();
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "UPDATE $this->table
             SET e = :expire
             WHERE k = :key",
         );
-
-        $statement->execute([
-            ':key' => $key,
-            ':expire' => $expire,
-        ]);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':expire', $expire);
+        $statement->execute();
 
         return $statement->rowCount() === 1;
     }
@@ -322,7 +325,12 @@ abstract class SQL implements KeyValueStore
     public function flush(): bool
     {
         // TRUNCATE doesn't work on SQLite - DELETE works for all
-        return $this->client->exec("DELETE FROM $this->table") !== false;
+        $statement = new SilentPreparedStatement(
+            $this->client,
+            "DELETE FROM $this->table",
+        );
+
+        return $statement->execute();
     }
 
     public function getCollection(string $name): KeyValueStore
@@ -369,12 +377,13 @@ abstract class SQL implements KeyValueStore
      */
     protected function clearExpired(): void
     {
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "DELETE FROM $this->table
             WHERE e < :expire",
         );
-
-        $statement->execute([':expire' => date('Y-m-d H:i:s')]);
+        $statement->bindValue(':expire', date('Y-m-d H:i:s'));
+        $statement->execute();
     }
 
     /**

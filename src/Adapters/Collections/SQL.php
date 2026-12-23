@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MatthiasMullie\Scrapbook\Adapters\Collections;
 
 use MatthiasMullie\Scrapbook\Adapters\Collections\Utils\PrefixKeys;
+use MatthiasMullie\Scrapbook\Adapters\Utils\SilentPreparedStatement;
 use MatthiasMullie\Scrapbook\Adapters\SQL as Adapter;
 
 /**
@@ -38,7 +39,8 @@ class SQL extends PrefixKeys
     public function flush(): bool
     {
         // deleting key with a prefixed LIKE should be fast, they're indexed
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "DELETE FROM $this->table
             WHERE k LIKE :key ESCAPE '!'",
         );

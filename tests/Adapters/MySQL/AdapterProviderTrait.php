@@ -19,6 +19,8 @@ function getMySQLClient(): \PDO
     static $client;
     if (!$client) {
         $client = new \PDO('mysql:host=mysql;port=3306;dbname=cache', 'user', 'pass');
+        // trying all warning modes; MySQL = warning, SQLite = silent, PostgreSQL = exception
+        $client->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_WARNING);
     }
 
     return $client;

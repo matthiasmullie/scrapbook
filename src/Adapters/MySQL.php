@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MatthiasMullie\Scrapbook\Adapters;
 
+use MatthiasMullie\Scrapbook\Adapters\Utils\SilentPreparedStatement;
+
 /**
  * MySQL adapter. Basically just a wrapper over \PDO, but in an exchangeable
  * (KeyValueStore) interface.
@@ -21,19 +23,18 @@ class MySQL extends SQL
 
         $this->clearExpired();
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "REPLACE INTO $this->table (k, v, e)
             VALUES (:key, :value, :expire)",
         );
-
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':expire' => $expire,
-        ]);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $value, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':expire', $expire);
+        $statement->execute();
 
         // 1 = insert; 2 = update
-        return $statement->rowCount() === 1 || $statement->rowCount() === 2;
+        return in_array($statement->rowCount(), [1, 2]);
     }
 
     public function setMulti(array $items, int $expire = 0): array
@@ -53,21 +54,22 @@ class MySQL extends SQL
             $value = $this->serialize($value);
 
             $query[] = "(:key$i, :value$i, :expire$i)";
-            $params += [
-                ":key$i" => $key,
-                ":value$i" => $value,
-                ":expire$i" => $expire,
-            ];
+            $params[] = [":key$i", $key];
+            $params[] = [":value$i", $value, static::BIND_VALUE_TYPE];
+            $params[] = [":expire$i", $expire];
 
             ++$i;
         }
 
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "REPLACE INTO $this->table (k, v, e)
             VALUES " . implode(',', $query),
         );
-
-        $statement->execute($params);
+        foreach ($params as $args) {
+            $statement->bindValue(...$args);
+        }
+        $statement->execute();
 
         /*
          * As far as I can tell, there are no conditions under which this can go
@@ -90,28 +92,33 @@ class MySQL extends SQL
         $this->clearExpired();
 
         // MySQL-specific way to ignore insert-on-duplicate errors
-        $statement = $this->client->prepare(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "INSERT IGNORE INTO $this->table (k, v, e)
             VALUES (:key, :value, :expire)",
         );
-
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':expire' => $expire,
-        ]);
+        $statement->bindValue(':key', $key);
+        $statement->bindValue(':value', $value, static::BIND_VALUE_TYPE);
+        $statement->bindValue(':expire', $expire);
+        $statement->execute();
 
         return $statement->rowCount() === 1;
     }
 
     public function flush(): bool
     {
-        return $this->client->exec("TRUNCATE TABLE $this->table") !== false;
+        $statement = new SilentPreparedStatement(
+            $this->client,
+            "TRUNCATE TABLE $this->table",
+        );
+
+        return $statement->execute();
     }
 
     protected function init(): void
     {
-        $this->client->exec(
+        $statement = new SilentPreparedStatement(
+            $this->client,
             "CREATE TABLE IF NOT EXISTS $this->table (
                 k VARBINARY(1000) NOT NULL PRIMARY KEY,
                 v LONGBLOB,
@@ -119,5 +126,6 @@ class MySQL extends SQL
                 KEY e (e)
             )",
         );
+        $statement->execute();
     }
 }

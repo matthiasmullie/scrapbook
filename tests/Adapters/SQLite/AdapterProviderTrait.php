@@ -19,6 +19,8 @@ function getSQLiteClient(): \PDO
     static $client;
     if (!$client) {
         $client = new \PDO('sqlite::memory:');
+        // trying all warning modes; MySQL = warning, SQLite = silent, PostgreSQL = exception
+        $client->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
     }
 
     return $client;
