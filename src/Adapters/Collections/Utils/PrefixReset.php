@@ -18,16 +18,28 @@ class PrefixReset extends PrefixKeys
     public function __construct(KeyValueStore $cache, string $name)
     {
         $this->cache = $cache;
-        $this->collection = $name;
+        // Note: escaping $name to prevent collection conflicts (e.g.
+        // collection "a" (prefix "collection:a:") could otherwise
+        // also end up flushing collection "a:b" (prefix "collection:a:b:")
+        $escaped = str_replace(
+            ['\\', ':'],
+            ['\\\\', '\\:'],
+            $name,
+        );
+        $this->collection = 'collection:' . $escaped;
         parent::__construct($cache, $this->getPrefix());
     }
 
     public function flush(): bool
     {
-        $index = $this->cache->increment($this->collection);
+        $index = time() . mt_rand();
+        if (!$this->cache->set($this->collection, $index)) {
+            return false;
+        }
+
         $this->setPrefix($this->collection . ':' . $index . ':');
 
-        return $index !== false;
+        return true;
     }
 
     protected function getPrefix(): string
@@ -41,7 +53,10 @@ class PrefixReset extends PrefixKeys
         $index = $this->cache->get($this->collection);
 
         if ($index === false) {
-            $index = $this->cache->set($this->collection, 1);
+            $index = time() . mt_rand();
+            if (!$this->cache->add($this->collection, $index)) {
+                $index = $this->cache->get($this->collection) ?: $index;
+            }
         }
 
         return $this->collection . ':' . $index . ':';

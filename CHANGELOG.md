@@ -17,13 +17,13 @@
 - Fixed timed-to-forever expiration changes in APCu
 - Fixed double-conversion of APCu TTL in `replace`, `increment`, `decrement` and `touch`
 - Fixed APCu's `getMulti` reporting numeric key missed as `false`
-- Fixed similar collection prefix flushes in APCu (note: for collection names containing `:` or `\`, this will result in a new empty one)
+- Fixed similar collection prefix flushes in APCu, Memcached, Couchbase & MemoryStore (note: for collection names containing `:` or `\`, this will result in a new empty one)
 - Fixed numeric keys misses (or inaccurate data from other) in MemoryStore after eviction
 - Fixed MemoryStore shorthand byte interpretation to more accurately determine the cache size limit
 - Fixed error when flushing a MemoryStore collection holding numeric keys
-- Fixed similar collection prefix flushes in MemoryStore
 - Removed stray output buffer `flush` in Couchbase <30d expiration path
 - Guard against unserialization (and potential object injection) of seralizable string values in Couchbase
+- Fixed collection name collisions in Memcached & Couchbase
 
 
 ## [1.5.5] - 2026-11-03
