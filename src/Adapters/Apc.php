@@ -550,7 +550,10 @@ class Apc implements KeyValueStore
             if ($nums) {
                 $values = [];
                 foreach ($nums as $k) {
-                    $values[$k] = $this->fetch((string) $k, $success);
+                    $value = $this->fetch((string) $k, $success);
+                    if ($success) {
+                        $values[$k] = $value;
+                    }
                 }
 
                 $remaining = array_diff($key, $nums);

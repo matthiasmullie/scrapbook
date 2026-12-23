@@ -16,6 +16,7 @@
 - Fixed stuck locks when `cas`'ing expired data in APCu
 - Fixed timed-to-forever expiration changes in APCu
 - Fixed double-conversion of APCu TTL in `replace`, `increment`, `decrement` and `touch`
+- Fixed APCu's `getMulti` reporting numeric key missed as `false`
 
 
 ## [1.5.5] - 2026-11-03
