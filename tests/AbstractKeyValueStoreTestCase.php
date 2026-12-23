@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MatthiasMullie\Scrapbook\Tests;
 
 use MatthiasMullie\Scrapbook\KeyValueStore;
+use MatthiasMullie\Scrapbook\Tests\Fixtures\ObjectValue;
 
 abstract class AbstractKeyValueStoreTestCase extends AbstractAdapterTestCase
 {
@@ -403,6 +404,27 @@ abstract class AbstractKeyValueStoreTestCase extends AbstractAdapterTestCase
 
         $this->assertFalse($return);
         $this->assertFalse($this->testKeyValueStore->get('test key'));
+    }
+
+    public function testAddReplaceCasObject(): void
+    {
+        $added = new ObjectValue('added');
+        $return = $this->testKeyValueStore->add('test key', $added);
+
+        $this->assertTrue($return);
+        $this->assertEquals($added, $this->testKeyValueStore->get('test key'));
+
+        $replaced = new ObjectValue('replaced');
+        $return = $this->testKeyValueStore->replace('test key', $replaced);
+
+        $this->assertTrue($return);
+        $this->assertEquals($replaced, $this->testKeyValueStore->get('test key', $token));
+
+        $updated = new ObjectValue('updated');
+        $return = $this->testKeyValueStore->cas($token, 'test key', $updated);
+
+        $this->assertTrue($return);
+        $this->assertEquals($updated, $this->testKeyValueStore->get('test key'));
     }
 
     public function testIncrement(): void

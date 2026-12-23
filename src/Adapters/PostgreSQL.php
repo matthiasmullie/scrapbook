@@ -16,6 +16,8 @@ class PostgreSQL extends SQL
 {
     protected bool $conflictSupport = true;
 
+    protected const BIND_VALUE_TYPE = \PDO::PARAM_LOB;
+
     public function flush(): bool
     {
         return $this->client->exec("TRUNCATE TABLE $this->table") !== false;

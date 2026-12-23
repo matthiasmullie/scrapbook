@@ -24,6 +24,8 @@ abstract class SQL implements KeyValueStore
 
     protected string $table;
 
+    protected const BIND_VALUE_TYPE = \PDO::PARAM_STR;
+
     /**
      * Create the database/indices if it does not already exist.
      */
@@ -184,8 +186,8 @@ abstract class SQL implements KeyValueStore
 
     public function add(string $key, mixed $value, int $expire = 0): bool
     {
-        $value = $this->serialize($value);
-        $expire = $this->expire($expire);
+        $serialized = $this->serialize($value);
+        $expiration = $this->expire($expire);
 
         $this->clearExpired();
 
@@ -194,19 +196,18 @@ abstract class SQL implements KeyValueStore
             VALUES (:key, :value, :expire)",
         );
 
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':expire' => $expire,
-        ]);
+        $statement->bindParam(':key', $key);
+        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
+        $statement->bindParam(':expire', $expiration);
+        $statement->execute();
 
         return $statement->rowCount() === 1;
     }
 
     public function replace(string $key, mixed $value, int $expire = 0): bool
     {
-        $value = $this->serialize($value);
-        $expire = $this->expire($expire);
+        $serialized = $this->serialize($value);
+        $expiration = $this->expire($expire);
 
         $this->clearExpired();
 
@@ -216,11 +217,10 @@ abstract class SQL implements KeyValueStore
             WHERE k = :key",
         );
 
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':expire' => $expire,
-        ]);
+        $statement->bindParam(':key', $key);
+        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
+        $statement->bindParam(':expire', $expiration);
+        $statement->execute();
 
         if ($statement->rowCount() === 1) {
             return true;
@@ -234,18 +234,18 @@ abstract class SQL implements KeyValueStore
             FROM $this->table
             WHERE k = :key AND v = :value",
         );
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-        ]);
+        $statement->bindParam(':key', $key);
+        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
+        $statement->execute();
 
-        return $statement->fetchColumn(0) === $expire;
+        return $statement->fetchColumn(0) === $expiration;
     }
 
     public function cas(mixed $token, string $key, mixed $value, int $expire = 0): bool
     {
-        $value = $this->serialize($value);
-        $expire = $this->expire($expire);
+        $token ??= '';
+        $serialized = $this->serialize($value);
+        $expiration = $this->expire($expire);
 
         $this->clearExpired();
 
@@ -255,12 +255,11 @@ abstract class SQL implements KeyValueStore
             WHERE k = :key AND v = :token",
         );
 
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':expire' => $expire,
-            ':token' => $token,
-        ]);
+        $statement->bindParam(':key', $key);
+        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
+        $statement->bindParam(':expire', $expiration);
+        $statement->bindParam(':token', $token, static::BIND_VALUE_TYPE, strlen($token));
+        $statement->execute();
 
         if ($statement->rowCount() === 1) {
             return true;
@@ -274,13 +273,12 @@ abstract class SQL implements KeyValueStore
             FROM $this->table
             WHERE k = :key AND v = :value AND v = :token",
         );
-        $statement->execute([
-            ':key' => $key,
-            ':value' => $value,
-            ':token' => $token,
-        ]);
+        $statement->bindParam(':key', $key);
+        $statement->bindParam(':value', $serialized, static::BIND_VALUE_TYPE, strlen($serialized));
+        $statement->bindParam(':token', $token, static::BIND_VALUE_TYPE, strlen($token));
+        $statement->execute();
 
-        return $statement->fetchColumn(0) === $expire;
+        return $statement->fetchColumn(0) === $expiration;
     }
 
     public function increment(string $key, int $offset = 1, int $initial = 0, int $expire = 0): int|false

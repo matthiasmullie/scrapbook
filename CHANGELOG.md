@@ -29,6 +29,7 @@
 - Carry Redis client prefix option over to collections client
 - Tighter check for invalid Redis collection names
 - Ensure SQL increments don't overwrite
+- Fixed PostgreSQL bytea param bind params
 
 
 ## [1.5.5] - 2026-11-03
