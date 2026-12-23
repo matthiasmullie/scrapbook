@@ -18,7 +18,15 @@ class Apc extends PrefixKeys
 {
     public function __construct(Adapter $cache, string $name)
     {
-        parent::__construct($cache, 'collection:' . $name . ':');
+        // Note: escaping $name to prevent collection conflicts (e.g.
+        // collection "a" (prefix "collection:a:") could otherwise
+        // also end up flushing collection "a:b" (prefix "collection:a:b:")
+        $escaped = str_replace(
+            ['\\', ':'],
+            ['\\\\', '\\:'],
+            $name,
+        );
+        parent::__construct($cache, 'collection:' . $escaped . ':');
     }
 
     public function flush(): bool
