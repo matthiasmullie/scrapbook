@@ -252,6 +252,8 @@ class Apc implements KeyValueStore
         // check for values that were just stored in this request but have
         // actually expired by now
         if (isset($this->expires[$key]) && $this->expires[$key] < time()) {
+            $this->unlock($key);
+
             return false;
         }
 
@@ -515,18 +517,18 @@ class Apc implements KeyValueStore
      */
     protected function expire(string|array $key = [], int $ttl = 0): void
     {
-        if ($ttl === 0) {
-            // when storing indefinitely, there's no point in keeping it around,
-            // it won't just expire
-            return;
-        }
-
         // $key can be both string (1 key) or array (multiple)
         $keys = (array) $key;
 
         $time = time() + $ttl;
         foreach ($keys as $k) {
-            $this->expires[$k] = $time;
+            if ($ttl === 0) {
+                // when storing indefinitely, there's no point in keeping it around,
+                // it won't just expire
+                unset($this->expires[$k]);
+            } else {
+                $this->expires[$k] = $time;
+            }
         }
     }
 

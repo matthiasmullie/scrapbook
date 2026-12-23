@@ -13,6 +13,8 @@
 - Fixed PHP 8.5 deprecation of null as an array offset
 - Pass SLA forward to StampedeProtector\RequestCoalescing collections
 - Fixed read timing/race condition edge cases within Flysystem adapter
+- Fixed stuck locks when `cas`'ing expired data in APCu
+- Fixed timed-to-forever expiration changes in APCu
 
 ## [1.5.5] - 2026-11-03
 ### Fixed
