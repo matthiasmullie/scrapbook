@@ -137,7 +137,7 @@ class StaleWhileRevalidate implements KeyValueStore
     {
         $result = $this->cache->setMulti($items, $this->staleTtl($expire));
         $this->cache->setMulti(
-            array_fill_keys(array_map([$this, 'stampedeKey'], array_keys($items)), self::INDICATOR_VALUE_TTL),
+            array_fill_keys(array_map([$this, 'stampedeKey'], array_keys(array_filter($result))), self::INDICATOR_VALUE_TTL),
             $expire,
         );
 
@@ -198,8 +198,9 @@ class StaleWhileRevalidate implements KeyValueStore
         // - value already exists, but TTL expired: again, that's what `add` is for,
         //   but the actual value will have to be `set`
         if (!isset($ttlValue[$stampedeKey])) {
-            return $this->cache->set($key, $value, $this->staleTtl($expire))
-                && $this->cache->add($stampedeKey, self::INDICATOR_VALUE_TTL, $expire);
+            return $this->cache->add($stampedeKey, self::INDICATOR_VALUE_REVALIDATING, $this->sla)
+                && $this->cache->set($key, $value, $this->staleTtl($expire))
+                && $this->cache->set($stampedeKey, self::INDICATOR_VALUE_TTL, $expire);
         }
 
         // - under protection (= akin to expired): fine

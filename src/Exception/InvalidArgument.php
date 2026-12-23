@@ -9,4 +9,4 @@ namespace MatthiasMullie\Scrapbook\Exception;
  * @copyright Copyright (c) 2026, Matthias Mullie. All rights reserved
  * @license LICENSE MIT
  */
-class InvalidArgument extends \Exception {}
+class InvalidArgument extends Exception {}
