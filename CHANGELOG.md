@@ -26,6 +26,8 @@
 - Fixed collection name collisions in Memcached & Couchbase
 - Fixed add/replace existence check on old Redis versions workaround
 - Ensured Redis collections don't share same persistent connection socket
+- Carry Redis client prefix option over to collections client
+- Tighter check for invalid Redis collection names
 
 
 ## [1.5.5] - 2026-11-03

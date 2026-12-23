@@ -462,12 +462,16 @@ class Redis implements KeyValueStore
 
     public function flush(): bool
     {
+        // Warning: this wipes out *all* Redis databases
+        // That is intended behavior WRT collections, but may not
+        // be in environments where a single Redis server is shared
+        // across multiple applications without prefix seperation!
         return $this->client->flushAll();
     }
 
     public function getCollection(string $name): KeyValueStore
     {
-        if (!is_numeric($name)) {
+        if (!ctype_digit($name)) {
             throw new InvalidCollection('Redis database names must be numeric. ' . serialize($name) . ' given.');
         }
 
@@ -480,7 +484,7 @@ class Redis implements KeyValueStore
                 $this->client->getHost(),
                 $this->client->getPort(),
                 $this->client->getTimeout(),
-                $this->client->getPersistentID() . ':db' . $name,
+                $this->client->getPersistentID() . ':db:' . $name,
             );
         } else {
             $client->connect(
@@ -497,7 +501,12 @@ class Redis implements KeyValueStore
 
         $readTimeout = $this->client->getReadTimeout();
         if ($readTimeout) {
-            $client->setOption(\Redis::OPT_READ_TIMEOUT, $this->client->getReadTimeout());
+            $client->setOption(\Redis::OPT_READ_TIMEOUT, $readTimeout);
+        }
+
+        $prefix = $this->client->getOption(\Redis::OPT_PREFIX);
+        if ($prefix) {
+            $client->setOption(\Redis::OPT_PREFIX, $prefix);
         }
 
         return new Collection($client, (int) $name);
