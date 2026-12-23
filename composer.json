@@ -9,13 +9,14 @@
     "memcached",
     "redis",
     "couchbase",
-    "sql", "mysql", "sqlite", "postgresql",
+    "sql", "mysql", "mariadb", "sqlite", "postgresql", "postgres",
     "filesystem", "flysystem",
     "buffer", "buffered",
     "transaction", "transactional", "commit", "rollback",
     "stampede", "protection", "mitigation",
-    "psr-6", "psr-cache",
-    "psr-16", "psr-simple-cache"
+    "request coalescing", "stale-while-revalidate",
+    "psr-6", "psr-cache", "psr cache",
+    "psr-16", "psr-simple-cache", "psr simplecache", "psr simple-cache", "psr simple cache"
   ],
   "homepage": "https://www.scrapbook.cash",
   "license": "MIT",

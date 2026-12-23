@@ -55,6 +55,6 @@ format:
 
 composer_update:
 	echo '{}' > composer.lock;\
-	docker run --rm -v $$(pwd)/composer.json:/app/composer.json -v $$(pwd)/composer.lock:/app/composer.lock -v $$(pwd)/vendor:/app/vendor composer sh -c "composer update --ignore-platform-reqs"
+	docker run --rm -v $$(pwd)/composer.json:/app/composer.json -v $$(pwd)/composer.lock:/app/composer.lock -v $$(pwd)/vendor:/app/vendor composer sh -c "composer validate && composer update --ignore-platform-reqs"
 
 .PHONY: docs
