@@ -337,13 +337,6 @@ abstract class SQL implements KeyValueStore
      */
     protected function doIncrement(string $key, int $offset, int $initial, int $expire): int|false
     {
-        /*
-         * I used to have all this logic in a huge & ugly query, but getting
-         * that right on multiple SQL engines proved challenging (SQLite doesn't
-         * do INSERT ... ON DUPLICATE KEY UPDATE ..., for example)
-         * I'll just stuff it in a transaction & leverage existing methods.
-         */
-        $this->client->beginTransaction();
         $this->clearExpired();
 
         $value = $this->get($key, $token);
@@ -351,8 +344,6 @@ abstract class SQL implements KeyValueStore
             $return = $this->add($key, $initial, $expire);
 
             if ($return) {
-                $this->client->commit();
-
                 return $initial;
             }
         } elseif (is_numeric($value)) {
@@ -362,13 +353,9 @@ abstract class SQL implements KeyValueStore
             $return = $this->cas($token, $key, $value, $expire);
 
             if ($return) {
-                $this->client->commit();
-
                 return (int) $value;
             }
         }
-
-        $this->client->rollBack();
 
         return false;
     }

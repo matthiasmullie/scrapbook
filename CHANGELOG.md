@@ -30,7 +30,7 @@
 - Ensured Redis collections don't share same persistent connection socket
 - Carry Redis client prefix option over to collections client
 - Tighter check for invalid Redis collection names
-- Ensure SQL increments don't overwrite
+- Ensure SQL increments don't overwrite (and lose now-unnecessary transaction)
 - Fixed PostgreSQL bytea param bind params
 
 
