@@ -32,6 +32,7 @@
 - Tighter check for invalid Redis collection names
 - Ensure SQL increments don't overwrite (and lose now-unnecessary transaction)
 - Fixed PostgreSQL bytea param bind params
+- Check PostgreSQL version upfront in order to not rely on failed query first
 
 
 ## [1.5.5] - 2026-11-03
