@@ -336,6 +336,10 @@ class Couchbase implements KeyValueStore
      */
     protected function serialize(mixed $value): mixed
     {
+        if (is_string($value) && preg_match('/^[saOC]:[0-9]+:/', $value)) {
+            return serialize($value);
+        }
+
         // binary data doesn't roundtrip well
         if (is_string($value) && !preg_match('//u', $value)) {
             return serialize(base64_encode($value));

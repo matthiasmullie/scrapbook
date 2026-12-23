@@ -23,6 +23,7 @@
 - Fixed error when flushing a MemoryStore collection holding numeric keys
 - Fixed similar collection prefix flushes in MemoryStore
 - Removed stray output buffer `flush` in Couchbase <30d expiration path
+- Guard against unserialization (and potential object injection) of seralizable string values in Couchbase
 
 
 ## [1.5.5] - 2026-11-03
