@@ -314,15 +314,15 @@ class MemoryStore implements KeyValueStore
         if (is_numeric($shorthand)) {
             // make sure that when float(1.234E17) is passed in, it doesn't get
             // cast to string('1.234E17'), then to int(1)
-            return $shorthand;
+            return (int)$shorthand;
         }
 
-        $units = ['B' => 1024, 'M' => 1024 ** 2, 'G' => 1024 ** 3];
+        $units = ['K' => 1024, 'M' => 1024 ** 2, 'G' => 1024 ** 3];
 
         return (int) preg_replace_callback(
-            '/^([0-9]+)(' . implode('|', array_keys($units)) . ')$/',
+            '/^([0-9]+)(' . implode('|', array_keys($units)) . ')$/i',
             static function ($match) use ($units): int {
-                return $match[1] * $units[$match[2]];
+                return $match[1] * $units[strtoupper($match[2])];
             },
             $shorthand,
         );
