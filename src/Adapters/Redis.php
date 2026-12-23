@@ -267,7 +267,7 @@ class Redis implements KeyValueStore
         // workaround for old Redis versions
         $this->client->watch($key);
 
-        $exists = $this->client->exists('key');
+        $exists = $this->client->exists($key);
         if ($exists) {
             /*
              * HHVM Redis only got unwatch recently
@@ -348,7 +348,7 @@ class Redis implements KeyValueStore
         // workaround for old Redis versions
         $this->client->watch($key);
 
-        $exists = $this->client->exists('key');
+        $exists = $this->client->exists($key);
         if (!$exists) {
             /*
              * HHVM Redis only got unwatch recently

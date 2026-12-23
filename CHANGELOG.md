@@ -24,6 +24,7 @@
 - Removed stray output buffer `flush` in Couchbase <30d expiration path
 - Guard against unserialization (and potential object injection) of seralizable string values in Couchbase
 - Fixed collection name collisions in Memcached & Couchbase
+- Fixed add/replace existence check on old Redis versions workaround
 
 
 ## [1.5.5] - 2026-11-03
