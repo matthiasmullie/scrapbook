@@ -348,7 +348,7 @@ abstract class SQL implements KeyValueStore
         $this->client->beginTransaction();
         $this->clearExpired();
 
-        $value = $this->get($key);
+        $value = $this->get($key, $token);
         if ($value === false) {
             $return = $this->add($key, $initial, $expire);
 
@@ -361,7 +361,7 @@ abstract class SQL implements KeyValueStore
             $value += $offset;
             // < 0 is never possible
             $value = max(0, $value);
-            $return = $this->replace($key, $value, $expire);
+            $return = $this->cas($token, $key, $value, $expire);
 
             if ($return) {
                 $this->client->commit();

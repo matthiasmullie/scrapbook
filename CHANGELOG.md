@@ -28,6 +28,7 @@
 - Ensured Redis collections don't share same persistent connection socket
 - Carry Redis client prefix option over to collections client
 - Tighter check for invalid Redis collection names
+- Ensure SQL increments don't overwrite
 
 
 ## [1.5.5] - 2026-11-03
