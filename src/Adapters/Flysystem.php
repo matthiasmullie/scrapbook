@@ -10,6 +10,7 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use League\Flysystem\UnableToDeleteFile;
 use League\Flysystem\UnableToReadFile;
+use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToWriteFile;
 use MatthiasMullie\Scrapbook\Adapters\Collections\Flysystem as Collection;
 use MatthiasMullie\Scrapbook\KeyValueStore;
@@ -30,6 +31,8 @@ class Flysystem implements KeyValueStore
 
     protected int $version;
 
+    protected array $locks = [];
+
     public function __construct(Filesystem $filesystem)
     {
         $this->filesystem = $filesystem;
@@ -47,18 +50,20 @@ class Flysystem implements KeyValueStore
     {
         $token = null;
 
-        // let expired-but-not-yet-deleted files be deleted first
-        if (!$this->exists($key)) {
-            return false;
-        }
+        $data = $this->read($key, true);
 
-        $data = $this->read($key);
         if ($data === false) {
             return false;
         }
 
-        $value = unserialize($data[1], ['allowed_classes' => true]);
-        $token = $data[1];
+        [$expired, $token, $value] = $data;
+
+        if ($expired) {
+            $token = null;
+            $this->deleteExpired($key);
+
+            return false;
+        }
 
         return $value;
     }
@@ -94,7 +99,9 @@ class Flysystem implements KeyValueStore
 
             // don't waste time storing (and later comparing expiration
             // timestamp) data that is already expired; just delete it already
-            return !$this->exists($key) || $this->delete($key);
+            $this->delete($key);
+
+            return true;
         }
 
         $path = $this->keyPath($key);
@@ -105,13 +112,7 @@ class Flysystem implements KeyValueStore
             } else {
                 $this->filesystem->write($path, $data);
             }
-        } catch (FileExistsException $e) {
-            // v1.x
-            $this->unlock($key);
-
-            return false;
-        } catch (UnableToWriteFile $e) {
-            // v2.x/3.x
+        } catch (FileExistsException|UnableToWriteFile $e) {
             $this->unlock($key);
 
             return false;
@@ -148,13 +149,7 @@ class Flysystem implements KeyValueStore
             $this->filesystem->delete($path);
 
             return $this->unlock($key);
-        } catch (FileNotFoundException $e) {
-            // v1.x
-            $this->unlock($key);
-
-            return false;
-        } catch (UnableToDeleteFile $e) {
-            // v2.x/3.x
+        } catch (FileNotFoundException|UnableToDeleteFile $e) {
             $this->unlock($key);
 
             return false;
@@ -190,13 +185,7 @@ class Flysystem implements KeyValueStore
             $this->filesystem->write($path, $data);
 
             return $this->unlock($key);
-        } catch (FileExistsException $e) {
-            // v1.x
-            $this->unlock($key);
-
-            return false;
-        } catch (UnableToWriteFile $e) {
-            // v2.x/3.x
+        } catch (FileExistsException|UnableToWriteFile $e) {
             $this->unlock($key);
 
             return false;
@@ -226,13 +215,7 @@ class Flysystem implements KeyValueStore
             }
 
             return $this->unlock($key);
-        } catch (FileNotFoundException $e) {
-            // v1.x
-            $this->unlock($key);
-
-            return false;
-        } catch (UnableToWriteFile $e) {
-            // v2.x/3.x
+        } catch (FileNotFoundException|UnableToWriteFile $e) {
             $this->unlock($key);
 
             return false;
@@ -263,13 +246,7 @@ class Flysystem implements KeyValueStore
             }
 
             return $this->unlock($key);
-        } catch (FileNotFoundException $e) {
-            // v1.x
-            $this->unlock($key);
-
-            return false;
-        } catch (UnableToWriteFile $e) {
-            // v2.x/3.x
+        } catch (FileNotFoundException|UnableToWriteFile $e) {
             $this->unlock($key);
 
             return false;
@@ -318,13 +295,7 @@ class Flysystem implements KeyValueStore
             }
 
             return $this->unlock($key);
-        } catch (FileNotFoundException $e) {
-            // v1.x
-            $this->unlock($key);
-
-            return false;
-        } catch (UnableToWriteFile $e) {
-            // v2.x/3.x
+        } catch (FileNotFoundException|UnableToWriteFile $e) {
             $this->unlock($key);
 
             return false;
@@ -345,12 +316,7 @@ class Flysystem implements KeyValueStore
                 } else {
                     $this->filesystem->delete($file['path']);
                 }
-            } catch (FileNotFoundException $e) {
-                // v1.x
-                // don't care if we failed to unlink something, might have
-                // been deleted by another process in the meantime...
-            } catch (UnableToDeleteFile $e) {
-                // v2.x/3.x
+            } catch (FileNotFoundException|UnableToDeleteFile $e) {
                 // don't care if we failed to unlink something, might have
                 // been deleted by another process in the meantime...
             }
@@ -411,15 +377,14 @@ class Flysystem implements KeyValueStore
     protected function exists(string $key): bool
     {
         $data = $this->read($key);
+
         if ($data === false) {
             return false;
         }
 
-        $expire = $data[0];
-        if ($expire !== 0 && $expire < time()) {
-            // expired, don't keep it around
-            $path = $this->keyPath($key);
-            $this->filesystem->delete($path);
+        [$expired] = $data;
+        if ($expired) {
+            $this->deleteExpired($key);
 
             return false;
         }
@@ -434,19 +399,43 @@ class Flysystem implements KeyValueStore
      */
     protected function lock(string $key): bool
     {
+        if (isset($this->locks[$key])) {
+            return false;
+        }
+
         $path = $this->lockPath($key);
+
+        // only allow locks for 60 seconds to prevent stale locks that are
+        // the result of crashes
+        $locktime = 60;
+        $getLastModifiedTimestamp = match ($this->version) {
+            1 => fn($path) => $this->filesystem->getTimestamp($path),
+            default => fn($path) => $this->filesystem->lastModified($path),
+        };
 
         for ($i = 0; $i < 25; ++$i) {
             try {
+                if ($getLastModifiedTimestamp($path) > time() - $locktime) {
+                    usleep(1000);
+                    continue;
+                }
+
+                // lock file exists, but it's old/stale
+                $this->filesystem->delete($path);
+            } catch (FileNotFoundException|UnableToRetrieveMetadata $e) {
+                // no lock file exists to timestamp for - perfect, let's move on
+            } catch (UnableToDeleteFile $e) {
+                // failed to remove existing stale lockfile
+                return false;
+            }
+
+            try {
                 $this->filesystem->write($path, '');
+                $this->locks[$key] = true;
 
                 return true;
-            } catch (FileExistsException $e) {
-                // v1.x
-                usleep(200);
-            } catch (UnableToWriteFile $e) {
-                // v2.x/3.x
-                usleep(200);
+            } catch (FileExistsException|UnableToWriteFile $e) {
+                usleep(1000);
             }
         }
 
@@ -458,15 +447,23 @@ class Flysystem implements KeyValueStore
      */
     protected function unlock(string $key): bool
     {
+        if (!isset($this->locks[$key])) {
+            // lock not held by this process - can't delete someone else's
+            return false;
+        }
+
         $path = $this->lockPath($key);
         try {
             $this->filesystem->delete($path);
         } catch (FileNotFoundException $e) {
-            // v1.x
-            return false;
+            // v1 (not all versions AFAICT) used to throw when the file-to-delete
+            // caught not be found
+            // while that's a scenario that should not be happening, it is of no
+            // concern to this process (which got what it needed: lock no longer held)
         } catch (UnableToDeleteFile $e) {
-            // v2.x/3.x
             return false;
+        } finally {
+            unset($this->locks[$key]);
         }
 
         return true;
@@ -509,43 +506,83 @@ class Flysystem implements KeyValueStore
     /**
      * Fetch stored data from cache file.
      */
-    protected function read(string $key): array|false
+    protected function read(string $key, bool $unserialize = false): array|false
     {
         $path = $this->keyPath($key);
+
+        for ($i = 0; $i < 25; ++$i) {
+            $data = $this->readRaw($path);
+            if ($data === false) {
+                return false;
+            }
+
+            if (count($data) < 2) {
+                // just some more edge case timing checking; malformed data
+                // means it's still being written
+                usleep(1000);
+                continue;
+            }
+
+            $expire = (int) $data[0];
+            $serialized = $data[1];
+
+            $value = null;
+            if ($unserialize) {
+                $value = @unserialize($serialized, ['allowed_classes' => true]);
+                if ($value === false && $serialized !== serialize(false)) {
+                    // another safety check for incomplete data, in which case
+                    // we'll want a new read
+                    usleep(1000);
+                    continue;
+                }
+            }
+
+            return [
+                $expire !== 0 && $expire < time(),
+                $serialized,
+                $value,
+            ];
+        }
+
+        return false;
+    }
+
+    protected function readRaw(string $path): array|false
+    {
         try {
             $data = $this->filesystem->read($path);
-        } catch (FileNotFoundException $e) {
-            // v1.x
-            // unlikely given previous 'exists' check, but let's play safe...
-            // (outside process may have removed it since)
-            return false;
-        } catch (UnableToReadFile $e) {
-            // v2.x/3.x
-            // unlikely given previous 'exists' check, but let's play safe...
-            // (outside process may have removed it since)
+        } catch (FileNotFoundException|UnableToReadFile $e) {
             return false;
         }
 
         if ($data === false) {
-            // in theory, a file could still be deleted between Flysystem's
-            // assertPresent & the time it actually fetched the content;
-            // extremely unlikely though
             return false;
         }
 
         $data = explode("\n", $data, 2);
 
-        if (count($data) < 2) {
-            usleep(200);
+        return $data;
+    }
 
-            // just some more edge case timing checking; malformed data
-            // means it's still being written
-            return $this->read($key);
+    protected function deleteExpired(string $key): void
+    {
+        if (!$this->lock($key)) {
+            return;
         }
 
-        $data[0] = (int) $data[0];
-
-        return $data;
+        // this method is not supposed to be called until it's already been
+        // checked & confirmed to be expired, but we'll doublecheck after
+        // acquiring a lock to be sure its status hasn't changed since
+        $data = $this->read($key);
+        if ($data && $data[0]) {
+            $path = $this->keyPath($key);
+            try {
+                $this->filesystem->delete($path);
+            } catch (FileNotFoundException|UnableToDeleteFile $e) {
+                // should not happen, but doesn't pose immediate issues
+            }
+        }
+        $this->unlock($key);
     }
 
     protected function keyPath(string $key): string

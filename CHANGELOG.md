@@ -7,12 +7,12 @@
 
 ### Changed
 - Renamed StampedeProtector to StampedeProtector\RequestCoalescing (old FQCN remains available, aliased)
+- Removed superfluous I/O in Flysystem
 
 ### Fixed
 - Fixed PHP 8.5 deprecation of null as an array offset
 - Pass SLA forward to StampedeProtector\RequestCoalescing collections
-- Fixed read timing/race condition edge case within Flysystem adapter
-
+- Fixed read timing/race condition edge cases within Flysystem adapter
 
 ## [1.5.5] - 2026-11-03
 ### Fixed

@@ -40,12 +40,7 @@ class Flysystem extends Adapter
                 } else {
                     $this->filesystem->delete($file['path']);
                 }
-            } catch (FileNotFoundException $e) {
-                // v1.x
-                // don't care if we failed to unlink something, might have
-                // been deleted by another process in the meantime...
-            } catch (UnableToDeleteFile $e) {
-                // v2.x/3.x
+            } catch (FileNotFoundException|UnableToDeleteFile $e) {
                 // don't care if we failed to unlink something, might have
                 // been deleted by another process in the meantime...
             }
@@ -57,5 +52,10 @@ class Flysystem extends Adapter
     protected function keyPath(string $key): string
     {
         return $this->collection . '/' . parent::keyPath($key);
+    }
+
+    protected function lockPath(string $key): string
+    {
+        return $this->collection . '/' . parent::lockPath($key);
     }
 }
