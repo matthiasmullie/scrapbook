@@ -7,6 +7,7 @@
 - Shard flush continues with others even when one shard fails to
 - Fixed undefined behavior with null arguments to Shard constructor
 - Fixed stampede-protected keys not being waited for in getMulti when there's both missing and already-protected
+- Fixed PSR-6 Pool::commit not clearing local copies
 
 
 ## [1.6.0] - 2026-12-24

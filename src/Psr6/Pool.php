@@ -188,8 +188,8 @@ class Pool implements CacheItemPoolInterface
         foreach ($deferred as $expire => $items) {
             $status = $this->store->setMulti($items, $expire);
             $success = $success && !in_array(false, $status, true);
-            unset($deferred[$expire]);
         }
+        $this->deferred = [];
 
         return $success;
     }
