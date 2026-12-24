@@ -9,6 +9,7 @@
 - Fixed stampede-protected keys not being waited for in getMulti when there's both missing and already-protected
 - Fixed PSR-6 Pool::commit not clearing local copies
 - Fixed PSR-6 Pool::save not removing deferred same-item copies
+- Fixed PSR-6 multiple same-key Pool::getItem mutations affecting one another
 
 
 ## [1.6.0] - 2026-12-24

@@ -62,6 +62,17 @@ class Item implements CacheItemInterface
         $this->repository->remove($this->hash);
     }
 
+    public function __clone()
+    {
+        $original = $this->hash;
+        $this->hash = (string) spl_object_id($this);
+        $this->repository->copy($original, $this->hash);
+
+        if (is_object($this->value)) {
+            $this->value = clone $this->value;
+        }
+    }
+
     public function getKey(): string
     {
         return $this->key;

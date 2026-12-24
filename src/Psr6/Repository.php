@@ -64,6 +64,24 @@ class Repository
     }
 
     /**
+     * Item clones must be completely distinct; changing one of them must not
+     * affect the other. In such case, we'll copy whatever we already know
+     * about the item over to the new clone and it can effectively be a
+     * standalone copy.
+     */
+    public function copy(string $from, string $to): void
+    {
+        if (array_key_exists($from, $this->unresolved)) {
+            $this->unresolved[$to] = $this->unresolved[$from];
+        }
+
+        if (array_key_exists($from, $this->resolved)) {
+            $value = $this->resolved[$from];
+            $this->resolved[$to] = is_object($value) ? clone $value : $value;
+        }
+    }
+
+    /**
      * @return mixed|null Value, of null if non-existent
      */
     public function get(string $unique): mixed

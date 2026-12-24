@@ -197,4 +197,77 @@ abstract class AbstractPoolTestCase extends AbstractPsr6TestCase
         $this->assertEquals('value', $this->adapterKeyValueStore->get('key'));
         $this->assertEquals('value', $this->pool->getItem('key')->get());
     }
+
+    public function testPoolCommitOnlyOnce(): void
+    {
+        $item = $this->pool->getItem('key');
+        $item->set('value');
+        $this->pool->saveDeferred($item);
+        $this->pool->commit();
+
+        // another process changes the value after it was committed
+        $this->adapterKeyValueStore->set('key', 'other-value');
+
+        // committed items must not be written again
+        $return = $this->pool->commit();
+
+        $this->assertTrue($return);
+        $this->assertEquals('other-value', $this->adapterKeyValueStore->get('key'));
+        $this->assertEquals('other-value', $this->pool->getItem('key')->get());
+    }
+
+    public function testPoolSaveOverridesDeferred(): void
+    {
+        $item = $this->pool->getItem('key');
+        $item->set('deferred-value');
+        $this->pool->saveDeferred($item);
+
+        $item = $this->pool->getItem('key');
+        $item->set('value');
+        $this->pool->save($item);
+
+        // the older deferred value must not overwrite the saved value
+        $this->pool->commit();
+
+        $this->assertEquals('value', $this->adapterKeyValueStore->get('key'));
+        $this->assertEquals('value', $this->pool->getItem('key')->get());
+    }
+
+    public function testPoolGetDeferredItemKeepsValue(): void
+    {
+        $this->adapterKeyValueStore->set('key', 'value');
+
+        // change only the expiration: the value comes from the repository
+        $item = $this->pool->getItem('key');
+        $item->expiresAfter(100);
+        $this->pool->saveDeferred($item);
+
+        // getItem returns a clone of the deferred item; destroying that clone
+        // must not remove the value of the deferred item
+        $clone = $this->pool->getItem('key');
+        $this->assertEquals('value', $clone->get());
+        unset($clone);
+
+        $this->pool->commit();
+
+        $this->assertEquals('value', $this->adapterKeyValueStore->get('key'));
+    }
+
+    public function testPoolGetDeferredItemCopiesObject(): void
+    {
+        $value = new \stdClass();
+        $value->property = 'value';
+
+        $item = $this->pool->getItem('key');
+        $item->set($value);
+        $this->pool->saveDeferred($item);
+
+        // changes to the object of the returned item must not change the
+        // object of the deferred item
+        $this->pool->getItem('key')->get()->property = 'other-value';
+
+        $this->pool->commit();
+
+        $this->assertEquals('value', $this->adapterKeyValueStore->get('key')->property);
+    }
 }
