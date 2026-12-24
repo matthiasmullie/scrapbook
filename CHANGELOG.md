@@ -4,6 +4,7 @@
 ## [1.6.1] - 2026-12-24
 ### Fixed
 - Fixed numeric keys lost in SimpleCache::getMultiple
+- Shard flush continues with others even when one shard fails to
 
 
 ## [1.6.0] - 2026-12-24

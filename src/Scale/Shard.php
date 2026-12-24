@@ -144,7 +144,7 @@ class Shard implements KeyValueStore
         $result = true;
 
         foreach ($this->caches as $cache) {
-            $result = $result && $cache->flush();
+            $result = $cache->flush() && $result;
         }
 
         return $result;
