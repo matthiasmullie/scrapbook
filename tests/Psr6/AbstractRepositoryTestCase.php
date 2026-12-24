@@ -55,9 +55,9 @@ abstract class AbstractRepositoryTestCase extends AbstractPsr6TestCase
 
         // grab repository queues
         $object = new \ReflectionObject($repository);
-        $property = $object->getProperty('unresolved');
+        $property = $object->getProperty('unresolvedKeys');
         $unresolved = $property->getValue($repository);
-        $property = $object->getProperty('resolved');
+        $property = $object->getProperty('resolvedValues');
         $resolved = $property->getValue($repository);
 
         return [$unresolved, $resolved];

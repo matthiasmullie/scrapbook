@@ -26,18 +26,18 @@ class Repository
     protected KeyValueStore $store;
 
     /**
-     * Array of resolved items.
+     * Array of resolved item values.
      *
      * @var mixed[] [unique => value]
      */
-    protected array $resolved = [];
+    protected array $resolvedValues = [];
 
     /**
-     * Array of unresolved items.
+     * Array of unresolved item keys.
      *
      * @var string[] [unique => key]
      */
-    protected array $unresolved = [];
+    protected array $unresolvedKeys = [];
 
     public function __construct(KeyValueStore $store)
     {
@@ -49,7 +49,7 @@ class Repository
      */
     public function add(string $unique, string $key): void
     {
-        $this->unresolved[$unique] = $key;
+        $this->unresolvedKeys[$unique] = $key;
     }
 
     /**
@@ -60,7 +60,7 @@ class Repository
      */
     public function remove(string $unique): void
     {
-        unset($this->unresolved[$unique], $this->resolved[$unique]);
+        unset($this->unresolvedKeys[$unique], $this->resolvedValues[$unique]);
     }
 
     /**
@@ -71,13 +71,13 @@ class Repository
      */
     public function copy(string $from, string $to): void
     {
-        if (array_key_exists($from, $this->unresolved)) {
-            $this->unresolved[$to] = $this->unresolved[$from];
+        if (array_key_exists($from, $this->unresolvedKeys)) {
+            $this->unresolvedKeys[$to] = $this->unresolvedKeys[$from];
         }
 
-        if (array_key_exists($from, $this->resolved)) {
-            $value = $this->resolved[$from];
-            $this->resolved[$to] = is_object($value) ? clone $value : $value;
+        if (array_key_exists($from, $this->resolvedValues)) {
+            $value = $this->resolvedValues[$from];
+            $this->resolvedValues[$to] = is_object($value) ? clone $value : $value;
         }
     }
 
@@ -86,16 +86,16 @@ class Repository
      */
     public function get(string $unique): mixed
     {
-        return $this->exists($unique) ? $this->resolved[$unique] : null;
+        return $this->exists($unique) ? $this->resolvedValues[$unique] : null;
     }
 
     public function exists(string $unique): bool
     {
-        if (array_key_exists($unique, $this->unresolved)) {
+        if (array_key_exists($unique, $this->unresolvedKeys)) {
             $this->resolve();
         }
 
-        return array_key_exists($unique, $this->resolved);
+        return array_key_exists($unique, $this->resolvedValues);
     }
 
     /**
@@ -103,10 +103,10 @@ class Repository
      */
     protected function resolve(): void
     {
-        $keys = array_unique(array_values($this->unresolved));
+        $keys = array_unique(array_values($this->unresolvedKeys));
         $values = $this->store->getMulti($keys);
 
-        foreach ($this->unresolved as $unique => $key) {
+        foreach ($this->unresolvedKeys as $unique => $key) {
             if (!array_key_exists($key, $values)) {
                 // key doesn't exist in cache
                 continue;
@@ -122,9 +122,9 @@ class Repository
             $value = $values[$key];
             $value = is_object($value) ? clone $value : $value;
 
-            $this->resolved[$unique] = $value;
+            $this->resolvedValues[$unique] = $value;
         }
 
-        $this->unresolved = [];
+        $this->unresolvedKeys = [];
     }
 }
