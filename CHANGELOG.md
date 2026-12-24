@@ -11,6 +11,9 @@
 - Fixed PSR-6 Pool::save not removing deferred same-item copies
 - Fixed PSR-6 multiple same-key Pool::getItem mutations affecting one another
 - Fixed PSR-6 inability to save explicit null value
+- Fixed transaction `touch` value
+- Persist transaction `commit`/`rollback` to collections
+
 
 ## [1.6.0] - 2026-12-24
 ### Added

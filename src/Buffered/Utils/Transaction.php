@@ -384,7 +384,7 @@ class Transaction implements KeyValueStore
             return false;
         }
 
-        $success = $this->local->set($key, true, $expire);
+        $success = $this->local->set($key, $value, $expire);
         if ($success === false) {
             return false;
         }
@@ -434,9 +434,14 @@ class Transaction implements KeyValueStore
      */
     public function commit(): bool
     {
+        $success = true;
+        foreach ($this->collections as $collection) {
+            $success = $collection->commit() && $success;
+        }
+
         $this->clear();
 
-        return $this->defer->commit();
+        return $this->defer->commit() && $success;
     }
 
     /**
@@ -444,10 +449,15 @@ class Transaction implements KeyValueStore
      */
     public function rollback(): bool
     {
+        $success = true;
+        foreach ($this->collections as $collection) {
+            $success = $collection->rollback() && $success;
+        }
+
         $this->clear();
         $this->defer->clear();
 
-        return true;
+        return true && $success;
     }
 
     /**
