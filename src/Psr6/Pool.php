@@ -133,7 +133,7 @@ class Pool implements CacheItemPoolInterface
     public function save(CacheItemInterface $item): bool
     {
         if (!$item instanceof Item) {
-            throw new InvalidArgumentException('MatthiasMullie\Scrapbook\Psr6\Pool can only save MatthiasMullie\Scrapbook\Psr6\Item objects');
+            throw new InvalidArgumentException(self::class . ' can only save '. Item::class .' objects');
         }
 
         if (!$item->hasChanged()) {
@@ -155,7 +155,7 @@ class Pool implements CacheItemPoolInterface
     public function saveDeferred(CacheItemInterface $item): bool
     {
         if (!$item instanceof Item) {
-            throw new InvalidArgumentException('MatthiasMullie\Scrapbook\Psr6\Pool can only save MatthiasMullie\Scrapbook\Psr6\Item objects');
+            throw new InvalidArgumentException(self::class . ' can only save '. Item::class .' objects');
         }
 
         $this->deferred[$item->getKey()] = $item;
