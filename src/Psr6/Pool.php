@@ -136,6 +136,8 @@ class Pool implements CacheItemPoolInterface
             throw new InvalidArgumentException(self::class . ' can only save '. Item::class .' objects');
         }
 
+        unset($this->deferred[$item->getKey()]);
+
         if (!$item->hasChanged()) {
             /*
              * If the item didn't change, we don't have to re-save it. We do,
