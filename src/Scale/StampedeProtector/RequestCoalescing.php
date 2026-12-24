@@ -104,7 +104,7 @@ class RequestCoalescing implements KeyValueStore
         // we may have failed to protect some keys after all (race condition
         // with another process), in which case we also have to keep polling
         // those keys (which the other process is likely working on already)
-        $protected += array_diff($protect, $done);
+        $protected = array_merge($protected, array_diff($protect, $done));
 
         // we over-fetched (to include stampede indicators), now limit the
         // results to only the keys we requested
