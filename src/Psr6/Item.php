@@ -23,6 +23,8 @@ class Item implements CacheItemInterface
 
     protected mixed $value = null;
 
+    protected mixed $hasValue = false;
+
     protected int $expire = 0;
 
     protected ?bool $isHit;
@@ -81,7 +83,9 @@ class Item implements CacheItemInterface
     public function get(): mixed
     {
         // value was already set on this object, return that one!
-        if ($this->value !== null) {
+        // (tracking in/checking separate property so we can also cover
+        // null/false/... values)
+        if ($this->hasValue) {
             return $this->value;
         }
 
@@ -96,6 +100,7 @@ class Item implements CacheItemInterface
     public function set(mixed $value): static
     {
         $this->value = $value;
+        $this->hasValue = true;
         $this->changed = true;
 
         return $this;

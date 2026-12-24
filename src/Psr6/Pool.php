@@ -146,7 +146,7 @@ class Pool implements CacheItemPoolInterface
              * changed, the value for this key is in cache) and if it doesn't,
              * well then nothing is in cache.
              */
-            return $item->get() !== null;
+            return $item->isHit();
         }
 
         $expire = $item->getExpiration();

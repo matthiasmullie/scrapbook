@@ -65,6 +65,33 @@ abstract class AbstractItemTestCase extends AbstractPsr6TestCase
         $this->assertEquals('value', $item->get());
     }
 
+    public function testItemSetNullExisting(): void
+    {
+        $this->adapterKeyValueStore->set('key', 'value');
+
+        $item = $this->pool->getItem('key');
+        $item->set(null);
+        $this->assertNull($item->get());
+
+        $return = $this->pool->save($item);
+        $this->assertTrue($return);
+
+        $item = $this->pool->getItem('key');
+        $this->assertTrue($item->isHit());
+        $this->assertNull($item->get());
+    }
+
+    public function testItemSaveUnchangedNull(): void
+    {
+        $item = $this->pool->getItem('key');
+        $item->set(null);
+        $this->pool->save($item);
+
+        // an unchanged item that holds null is still in cache
+        $item = $this->pool->getItem('key');
+        $this->assertTrue($this->pool->save($item));
+    }
+
     public function testItemIsHitExisting(): void
     {
         $this->adapterKeyValueStore->set('key', 'value');
