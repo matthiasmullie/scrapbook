@@ -41,7 +41,7 @@ class Shard implements KeyValueStore
     {
         $caches = func_get_args();
         $caches = array_filter($caches);
-        $this->caches = $caches;
+        $this->caches = array_values($caches);
     }
 
     public function addCache(KeyValueStore $cache): void

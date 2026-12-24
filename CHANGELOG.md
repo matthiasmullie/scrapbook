@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed numeric keys lost in SimpleCache::getMultiple
 - Shard flush continues with others even when one shard fails to
+- Fixed undefined behavior with null arguments to Shard constructor
 
 
 ## [1.6.0] - 2026-12-24
