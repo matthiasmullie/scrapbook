@@ -80,7 +80,7 @@ class SimpleCache implements CacheInterface
         // have them with a default value
         $nulls = array_fill_keys($keys, $default);
 
-        return array_merge($nulls, $results);
+        return array_replace($nulls, $results);
     }
 
     public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool

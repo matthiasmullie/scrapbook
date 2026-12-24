@@ -1,6 +1,11 @@
 # Changelog
 
 
+## [1.6.1] - 2026-12-24
+### Fixed
+- Fixed numeric keys lost in SimpleCache::getMultiple
+
+
 ## [1.6.0] - 2026-12-24
 ### Added
 - Implemented StampedeProtector\StaleWhileRevalidate
@@ -23,7 +28,7 @@
 - Fixed MemoryStore shorthand byte interpretation to more accurately determine the cache size limit
 - Fixed error when flushing a MemoryStore collection holding numeric keys
 - Removed stray output buffer `flush` in Couchbase <30d expiration path
-- Guarded against unserialization (and potential object injection) of seralizable string values in Couchbase
+- Guarded against unserialization (and potential object injection) of serializable string values in Couchbase
 - Fixed collection name collisions in Memcached & Couchbase
 - Fixed add/replace existence check on old Redis versions workaround
 - Ensured Redis collections don't share same persistent connection socket
@@ -406,3 +411,4 @@
 [1.5.4]: https://github.com/matthiasmullie/scrapbook/compare/1.5.3...1.5.4
 [1.5.5]: https://github.com/matthiasmullie/scrapbook/compare/1.5.4...1.5.5
 [1.6.0]: https://github.com/matthiasmullie/scrapbook/compare/1.5.5...1.6.0
+[1.6.1]: https://github.com/matthiasmullie/scrapbook/compare/1.6.0...1.6.1
