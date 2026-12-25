@@ -219,17 +219,36 @@ class Defer
                 $current = $symbol * $offset;
 
                 $offset = (int) ($previous + $current);
-
-                $this->keys[$key][2]['offset'] = abs($offset);
                 // initial value must also be adjusted to include the new offset
-                $this->keys[$key][2]['initial'] += $current;
-                $this->keys[$key][2]['expire'] = $expire;
+                $initial = max(0, $this->keys[$key][2]['initial'] + $current);
+
+                // special case: increment/decrement canceling each other out
+                // must not result in an increment/decrement with offset 0,
+                // which would be rejected by adapters
+                if ($offset === 0) {
+                    $args = ['key' => $key, 'initial' => $initial, 'expire' => $expire];
+                    $this->keys[$key] = ['add', function (string $key, int $initial, int $expire): bool {
+                        // only needs to exist; if it already does, that's fine too
+                        // note: explicitly *not* doing `set` here to minimize overwriting
+                        // other operations that might've happened in other processes)
+                        $this->cache->add($key, $initial, $expire);
+
+                        return true;
+                    }, $args];
+
+                    return;
+                }
 
                 // adjust operation - it might just have switched from increment to
                 // decrement or vice versa
                 $operation = $offset >= 0 ? 'increment' : 'decrement';
-                $this->keys[$key][0] = $operation;
-                $this->keys[$key][1] = [$this->cache, $operation];
+                $args = [
+                    'key' => $key,
+                    'offset' => abs($offset),
+                    'initial' => $initial,
+                    'expire' => $expire,
+                ];
+                $this->keys[$key] = [$operation, [$this->cache, $operation], $args];
             } elseif ($this->keys[$key][0] === 'delete') {
                 // after deleting a key, an in-/decrement just initializes it
                 $this->set($key, $initial, $expire);
