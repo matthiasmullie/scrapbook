@@ -226,12 +226,13 @@ class Defer
                 // must not result in an increment/decrement with offset 0,
                 // which would be rejected by adapters
                 if ($offset === 0) {
-                    $args = ['key' => $key, 'initial' => $initial, 'expire' => $expire];
-                    $this->keys[$key] = ['add', function (string $key, int $initial, int $expire): bool {
+                    $cache = $this->cache;
+                    $args = ['key' => $key, 'value' => $initial, 'expire' => $expire];
+                    $this->keys[$key] = ['add', static function (string $key, int $value, int $expire) use ($cache): bool {
                         // only needs to exist; if it already does, that's fine too
                         // note: explicitly *not* doing `set` here to minimize overwriting
                         // other operations that might've happened in other processes)
-                        $this->cache->add($key, $initial, $expire);
+                        $cache->add($key, $value, $expire);
 
                         return true;
                     }, $args];
@@ -338,8 +339,10 @@ class Defer
      */
     protected function rollback(array $old, array $new): void
     {
-        foreach ($old as $key => $value) {
-            $current = $this->cache->get($key, $token);
+        $keys = array_keys($new);
+        $currentValues = $this->cache->getMulti($keys, $tokens);
+        foreach ($currentValues as $key => $currentValue) {
+            $token = $tokens[$key];
 
             /*
              * If the value right now equals the one we planned to write, it
@@ -347,13 +350,17 @@ class Defer
              * else, another process must've stored it and we should leave it
              * alone.
              */
-            if ($current === $new) {
-                /*
-                 * CAS the rollback. If it fails, that means another process
-                 * has stored in the meantime and we can just leave it alone.
-                 * Note that we can't know the original expiration time!
-                 */
-                $this->cas($token, $key, $value, 0);
+            if (serialize($currentValue) === serialize($new[$key])) {
+                if (array_key_exists($key, $old)) {
+                    /*
+                     * CAS the rollback. If it fails, that means another process
+                     * has stored in the meantime and we can just leave it alone.
+                     * Note that we can't know the original expiration time!
+                     */
+                    $this->cache->cas($token, $key, $old[$key], 0);
+                } else {
+                    $this->cache->delete($key);
+                }
             }
         }
 
@@ -379,9 +386,7 @@ class Defer
         foreach ($this->keys as $key => $data) {
             $operation = $data[0];
 
-            // we only need values for cas & replace - recovering from an 'add'
-            // is just deleting the value...
-            if (in_array($operation, ['cas', 'replace'])) {
+            if (in_array($operation, ['cas', 'replace', 'add'])) {
                 $keys[] = $key;
                 $new[$key] = $data[2]['value'];
             }

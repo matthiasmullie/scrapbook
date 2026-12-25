@@ -15,6 +15,7 @@
 - Persist transaction `commit`/`rollback` to collections
 - Fixed increment-after-set and -delete in Defer
 - Fixed increment/decrement that cancel each other out in Defer
+- Fixed Defer::rollback
 
 
 ## [1.6.0] - 2026-12-24
