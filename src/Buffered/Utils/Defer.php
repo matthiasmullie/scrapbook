@@ -201,10 +201,10 @@ class Defer
     {
         if (isset($this->keys[$key])) {
             if (in_array($this->keys[$key][0], ['set', 'add', 'replace', 'cas'])) {
-                // we're trying to increment a key that's only just being stored
+                // we're trying to in-/decrement a key that's only just being stored
                 // in this transaction - might as well combine those
-                $symbol = $this->keys[$key][1] === 'increment' ? 1 : -1;
-                $this->keys[$key][2]['value'] += $symbol * $offset;
+                $symbol = $operation === 'increment' ? 1 : -1;
+                $this->keys[$key][2]['value'] = max(0, $this->keys[$key][2]['value'] + $symbol * $offset);
                 $this->keys[$key][2]['expire'] = $expire;
             } elseif (in_array($this->keys[$key][0], ['increment', 'decrement'])) {
                 // we're trying to increment a key that's already being incremented
@@ -230,8 +230,11 @@ class Defer
                 $operation = $offset >= 0 ? 'increment' : 'decrement';
                 $this->keys[$key][0] = $operation;
                 $this->keys[$key][1] = [$this->cache, $operation];
+            } elseif ($this->keys[$key][0] === 'delete') {
+                // after deleting a key, an in-/decrement just initializes it
+                $this->set($key, $initial, $expire);
             } else {
-                // touch & delete become useless if incrementing/decrementing after
+                // touch becomes useless if incrementing/decrementing after
                 unset($this->keys[$key]);
             }
         }

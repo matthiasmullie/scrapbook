@@ -1,7 +1,7 @@
 # Changelog
 
 
-## [1.6.1] - 2026-12-24
+## [1.6.1] - 2026-12-25
 ### Fixed
 - Fixed numeric keys lost in SimpleCache::getMultiple
 - Shard flush continues with others even when one shard fails to
@@ -13,6 +13,7 @@
 - Fixed PSR-6 inability to save explicit null value
 - Fixed transaction `touch` value
 - Persist transaction `commit`/`rollback` to collections
+- Fixed increment-after-set and -delete in Defer
 
 
 ## [1.6.0] - 2026-12-24

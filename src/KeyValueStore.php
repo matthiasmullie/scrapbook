@@ -169,6 +169,8 @@ interface KeyValueStore
      * false for failure (e.g. when the value currently in cache is not a
      * number, in which case it can't be decremented)
      *
+     * * Note: the value will never go below 0.
+     *
      * @param int $offset Value to decrement with
      * @param int $initial Initial value (if item doesn't yet exist)
      * @param int $expire Time when item falls out of the cache:
